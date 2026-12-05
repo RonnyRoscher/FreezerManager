@@ -12,6 +12,8 @@ export type TileImage = {
   license: string;
   licenseUrl: string;
   sourceUrl: string;
+  /** Short content hash; part of the URL so a changed photo is not served from the cache. */
+  version?: string;
 };
 
 /** Keys: category `normalizeKey(category)`, group `${normalizeKey(category)}/${normalizeKey(group)}`. */
@@ -20,7 +22,9 @@ export type ImageTables = { categories: Record<string, TileImage>; groups: Recor
 export const TILE_IMAGES: ImageTables = credits as ImageTables;
 
 export function tileImageSrc(image: TileImage | null): string {
-  return image ? `${import.meta.env.BASE_URL}tiles/${image.file}` : PLACEHOLDER_SRC;
+  if (!image) return PLACEHOLDER_SRC;
+  const url = `${import.meta.env.BASE_URL}tiles/${image.file}`;
+  return image.version ? `${url}?v=${image.version}` : url;
 }
 
 export function imageForCategory(category: string, tables: ImageTables = TILE_IMAGES): TileImage | null {

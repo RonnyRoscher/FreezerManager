@@ -31,7 +31,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,png,svg}'],
         runtimeCaching: [
           {
-            urlPattern: /\/tiles\/.*\.webp$/,
+            urlPattern: /\/tiles\/.*\.webp(\?v=\w+)?$/,
             handler: 'CacheFirst',
             options: { cacheName: 'tile-images', expiration: { maxEntries: 200, maxAgeSeconds: 31536000 } },
           },

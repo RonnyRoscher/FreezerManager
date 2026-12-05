@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -68,4 +69,16 @@ test('finds same-name groups in categories whose name contains a slash', () => {
   const t: ImageTables = { categories: {}, groups: { 'marmelade/gelees/johannes beere': img('gelee.webp') } };
   expect(imageForGroup('Kompott', 'Johannes Beere', t)?.file).toBe('gelee.webp');
   expect(imageForGroup('Marmelade/Gelees', 'Johannes Beere', t)?.file).toBe('gelee.webp');
+});
+
+test('adds the photo version to the URL so changed photos bypass the cache', () => {
+  expect(tileImageSrc({ ...img('fisch.webp'), version: 'ab12cd34' })).toMatch(/tiles\/fisch\.webp\?v=ab12cd34$/);
+});
+
+test('every registered photo has a version matching its file', () => {
+  for (const image of allTileImages(TILE_IMAGES)) {
+    const data = fs.readFileSync(path.resolve(__dirname, '../../public/tiles', image.file));
+    const hash = crypto.createHash('sha1').update(data).digest('hex').slice(0, 8);
+    expect(image.version, image.file).toBe(hash);
+  }
 });

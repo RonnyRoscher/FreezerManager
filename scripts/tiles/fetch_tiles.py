@@ -6,6 +6,7 @@ selection.json: {"categories": {key: {"file": "File:…", "title": "Fisch"}}, "g
 Optional "crop": "left" | "right" keeps that edge of a wide photo (e.g. the head of a fish).
 Keys as in src/tiles/tileImages.ts. Writes public/tiles/*.webp and src/tiles/credits.json.
 """
+import hashlib
 import html
 import io
 import json
@@ -121,6 +122,7 @@ def main(selection_path, root):
                 'license': license_short,
                 'licenseUrl': ext.get('LicenseUrl', {}).get('value') or (PD_URL if license_short == 'Public domain' else meta['descriptionurl']),
                 'sourceUrl': meta['descriptionurl'],
+                'version': hashlib.sha1(data).hexdigest()[:8],
             }
             print(f'{key} -> {name} ({len(data) // 1024} KB, {license_short})', flush=True)
     with open(os.path.join(root, 'src', 'tiles', 'credits.json'), 'w', encoding='utf-8') as f:
