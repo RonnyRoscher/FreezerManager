@@ -5,7 +5,7 @@ import { join } from 'node:path';
 const SUPABASE_DIR = join(process.cwd(), 'supabase');
 const MIGRATIONS_DIR = join(SUPABASE_DIR, 'migrations');
 
-export type MigrationName = '0001' | '0002';
+export type MigrationName = '0001' | '0002' | '0003';
 
 function migrationFile(name: MigrationName): string | undefined {
   return readdirSync(MIGRATIONS_DIR).find((f) => f.startsWith(`${name}_`) && f.endsWith('.sql'));
@@ -21,7 +21,7 @@ export async function applyMigration(db: PGlite, name: MigrationName): Promise<v
 export async function createDb(options: { migrations?: MigrationName[] } = {}): Promise<PGlite> {
   const db = new PGlite();
   await db.exec(readFileSync(join(SUPABASE_DIR, 'test', 'auth-stub.sql'), 'utf8'));
-  const names = options.migrations ?? (['0001', '0002'] as MigrationName[]).filter((n) => migrationFile(n));
+  const names = options.migrations ?? (['0001', '0002', '0003'] as MigrationName[]).filter((n) => migrationFile(n));
   for (const name of names) await applyMigration(db, name);
   return db;
 }
