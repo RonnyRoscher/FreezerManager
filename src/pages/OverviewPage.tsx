@@ -29,17 +29,23 @@ export function OverviewPage() {
   const navigationType = useNavigationType();
   const restoreScroll = useRef(navigationType === 'POP');
 
-  // Remember where the list was scrolled to when leaving, e.g. to open an entry.
-  useEffect(
-    () => () => {
+  // Remember where the list was scrolled to when leaving, e.g. to open an entry. Tracked while
+  // scrolling: when leaving, a shorter entry page may already have pulled the window up.
+  useEffect(() => {
+    let lastScrollY = window.scrollY;
+    const remember = () => {
+      lastScrollY = window.scrollY;
+    };
+    window.addEventListener('scroll', remember, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', remember);
       try {
-        sessionStorage.setItem(SCROLL_KEY, String(window.scrollY));
+        sessionStorage.setItem(SCROLL_KEY, String(lastScrollY));
       } catch {
         // storage unavailable
       }
-    },
-    [],
-  );
+    };
+  }, []);
 
   // Coming back (browser or device back button): scroll to where it was once the items are shown.
   useLayoutEffect(() => {

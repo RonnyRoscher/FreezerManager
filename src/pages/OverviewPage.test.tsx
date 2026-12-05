@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderApp, seededRepository } from '../test/renderApp';
 import { drawer2, kitchen, meat, top, veg } from '../test/fixtures';
@@ -187,9 +187,8 @@ describe('tile view', () => {
 });
 
 describe('tile view navigation', () => {
-  const original = Element.prototype.scrollIntoView;
   afterEach(() => {
-    Element.prototype.scrollIntoView = original;
+    vi.restoreAllMocks();
   });
 
   const trout = (name: string, months: number): ItemInput => ({
@@ -205,19 +204,55 @@ describe('tile view navigation', () => {
     await userEvent.click(screen.getByRole('button', { name: /^Bachforelle/ }));
   }
 
-  test('scrolls the opened list of entries into view', async () => {
-    const scrolled: Element[] = [];
-    Element.prototype.scrollIntoView = vi.fn(function (this: Element) {
-      scrolled.push(this);
+  function layout(tileTop: number, listBottom: number) {
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      if (this.matches('.tile-groups .tile[aria-expanded="true"]')) return { top: tileTop, bottom: tileTop + 200 } as DOMRect;
+      if (this.matches('.tile-items')) return { top: tileTop + 250, bottom: listBottom } as DOMRect;
+      return { top: 0, bottom: 0 } as DOMRect;
     });
+    Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
+    const scrollBy = vi.fn();
+    window.scrollBy = scrollBy as unknown as typeof window.scrollBy;
+    return scrollBy;
+  }
+
+  test('scrolls a short list of entries into view below its group tile', async () => {
+    const scrollBy = layout(300, 1000);
     await openTroutGroup();
-    expect(scrolled).toContain(screen.getByRole('group', { name: 'Bachforelle' }));
+    // 88 px are kept free for the bottom navigation: 1000 - (800 - 88)
+    expect(scrollBy).toHaveBeenLastCalledWith({ top: 288, behavior: 'smooth' });
+  });
+
+  test('puts the group tile at the top when its list is longer than the screen', async () => {
+    const scrollBy = layout(900, 2600);
+    await openTroutGroup();
+    expect(scrollBy).toHaveBeenLastCalledWith({ top: 892, behavior: 'smooth' });
+  });
+
+  test('does not scroll when the tile and its list are already visible', async () => {
+    const scrollBy = layout(100, 600);
+    await openTroutGroup();
+    expect(scrollBy).not.toHaveBeenCalled();
+  });
+
+  test('brings the open group back into view after going back from an entry', async () => {
+    await openTroutGroup();
+    await userEvent.click(within(screen.getByRole('group', { name: 'Bachforelle' })).getAllByRole('link')[0]);
+    await screen.findByRole('heading', { name: 'Bachforelle 7/13' });
+    const scrollBy = layout(-1500, -800); // e.g. the browser reset the page to the top
+    await act(async () => {
+      window.history.back();
+      await new Promise((r) => setTimeout(r, 100));
+    });
+    await screen.findByRole('group', { name: 'Bachforelle' });
+    await waitFor(() => expect(scrollBy).toHaveBeenCalledWith({ top: -1512, behavior: 'auto' }));
   });
 
   test('restores the open tiles and the scroll position when going back from an entry', async () => {
-    Element.prototype.scrollIntoView = vi.fn();
+    window.scrollBy = vi.fn() as unknown as typeof window.scrollBy;
     await openTroutGroup();
     Object.defineProperty(window, 'scrollY', { value: 640, configurable: true });
+    window.dispatchEvent(new Event('scroll'));
     const scrollTo = vi.fn();
     window.scrollTo = scrollTo as unknown as typeof window.scrollTo;
     await userEvent.click(within(screen.getByRole('group', { name: 'Bachforelle' })).getAllByRole('link')[0]);
@@ -231,4 +266,23 @@ describe('tile view navigation', () => {
     expect(screen.getByRole('button', { name: /^Fleisch/ })).toHaveAttribute('aria-expanded', 'true');
     expect(scrollTo).toHaveBeenCalledWith(0, 640);
   });
+});
+
+test('restores the scroll position even when the entry page is shorter than the list', async () => {
+  const scrollTo = vi.fn();
+  window.scrollTo = scrollTo as unknown as typeof window.scrollTo;
+  await openOverview();
+  await screen.findByRole('region', { name: 'Fleisch' });
+  Object.defineProperty(window, 'scrollY', { value: 1800, configurable: true });
+  window.dispatchEvent(new Event('scroll'));
+  // A short entry page makes the browser clamp the position before the overview has gone.
+  Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
+  await userEvent.click(screen.getAllByRole('link', { name: /Steak/ })[0]);
+  await screen.findByRole('heading', { name: 'Steak' });
+  await act(async () => {
+    window.history.back();
+    await new Promise((r) => setTimeout(r, 50));
+  });
+  await screen.findByRole('region', { name: 'Fleisch' });
+  expect(scrollTo).toHaveBeenCalledWith(0, 1800);
 });

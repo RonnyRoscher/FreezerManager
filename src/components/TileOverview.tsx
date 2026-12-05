@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef, useState, type SyntheticEvent } from 'react';
+import { useNavigationType } from 'react-router-dom';
 import { formatDate } from '../domain/dates';
 import { buildTiles, type CategoryTile, type GroupTile } from '../domain/tiles';
 import type { ItemView } from '../domain/types';
@@ -53,6 +54,25 @@ function loadOpen(): OpenTiles {
   }
 }
 
+/** Room kept free for the bottom navigation on phones, and a small gap above the tile. */
+const NAV_SPACE = 88;
+const GAP = 8;
+
+/**
+ * Scrolls so the open group tile and its list of entries are visible, the tile above the list.
+ * A list longer than the screen starts right below the tile at the top of the screen.
+ */
+function revealGroup(list: HTMLElement, behavior: ScrollBehavior) {
+  const tile = list.parentElement?.querySelector('.tile[aria-expanded="true"]');
+  if (!tile) return;
+  const top = tile.getBoundingClientRect().top;
+  const bottom = list.getBoundingClientRect().bottom;
+  const room = window.innerHeight - NAV_SPACE;
+  if (top >= 0 && bottom <= room) return;
+  const delta = bottom - top + GAP <= room ? bottom - room : top - GAP;
+  window.scrollBy({ top: delta, behavior });
+}
+
 export function TileOverview({ items, today }: { items: ItemView[]; today: string }) {
   const tiles = buildTiles(items, today);
   const [open, setOpen] = useState<OpenTiles>(loadOpen);
@@ -60,6 +80,8 @@ export function TileOverview({ items, today }: { items: ItemView[]; today: strin
   const openGroup = open.group;
   const listRef = useRef<HTMLDivElement>(null);
   const scrollToList = useRef(false);
+  // Back from an entry: make sure the open group is in view again once it is shown.
+  const revealOnReturn = useRef(useNavigationType() === 'POP' && open.group !== null);
 
   useEffect(() => {
     try {
@@ -70,9 +92,15 @@ export function TileOverview({ items, today }: { items: ItemView[]; today: strin
   }, [open]);
 
   useEffect(() => {
-    if (scrollToList.current && listRef.current) {
+    const list = listRef.current;
+    if (!list) return;
+    if (scrollToList.current) {
       scrollToList.current = false;
-      listRef.current.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+      revealGroup(list, 'smooth');
+    } else if (revealOnReturn.current) {
+      revealOnReturn.current = false;
+      // After the overview has restored the previous scroll position.
+      requestAnimationFrame(() => revealGroup(list, 'auto'));
     }
   });
 
