@@ -180,6 +180,7 @@ describe('listRemovals', () => {
     const builder: Record<string, unknown> = {
       select: () => builder,
       order: () => builder,
+      range: () => builder,
       then: (res: (v: unknown) => unknown, rej?: (e: unknown) => unknown) => Promise.resolve(result).then(res, rej),
     };
     return { from: () => builder } as unknown as SupabaseClient;
@@ -191,6 +192,34 @@ describe('listRemovals', () => {
         RemovalsUnavailableError,
       );
     }
+  });
+
+  test('reads the whole log in pages, past the 1000 rows a response may hold', async () => {
+    const ranges: [number, number][] = [];
+    const row = (i: number) => ({ id: `r${i}`, removed_at: `2026-01-01T00:00:${String(i % 60).padStart(2, '0')}Z` });
+    const client = {
+      from: () => {
+        let range: [number, number] = [0, 0];
+        const builder: Record<string, unknown> = {
+          select: () => builder,
+          order: () => builder,
+          range: (from: number, to: number) => {
+            range = [from, to];
+            ranges.push(range);
+            return builder;
+          },
+          then: (res: (v: unknown) => unknown) => {
+            const total = 1003;
+            const data = Array.from({ length: Math.max(0, Math.min(range[1], total - 1) - range[0] + 1) }, (_, i) => row(range[0] + i));
+            return Promise.resolve({ data, error: null }).then(res);
+          },
+        };
+        return builder;
+      },
+    } as unknown as SupabaseClient;
+    const removals = await createSupabaseRepository(client).listRemovals();
+    expect(removals).toHaveLength(1003);
+    expect(ranges).toEqual([[0, 999], [1000, 1999]]);
   });
 
   test('passes other errors on', async () => {

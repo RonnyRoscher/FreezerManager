@@ -126,13 +126,22 @@ export function createSupabaseRepository(client: SupabaseClient): Repository {
       check(await client.from('items').insert(item));
     },
     async listRemovals() {
-      const { data, error } = await client
-        .from('removals')
-        .select('id,item_id,name,category_id,category_name,quantity,frozen_at,removed_at')
-        .order('removed_at');
-      // Table missing: migration 0003 has not been run yet.
-      if (error && (error.code === 'PGRST205' || error.code === '42P01')) throw new RemovalsUnavailableError();
-      return check({ data, error }) as Removal[];
+      // In pages: a response holds at most 1000 rows, and the log keeps growing.
+      const PAGE = 1000;
+      const all: Removal[] = [];
+      for (let from = 0; ; from += PAGE) {
+        const { data, error } = await client
+          .from('removals')
+          .select('id,item_id,name,category_id,category_name,quantity,frozen_at,removed_at')
+          .order('removed_at')
+          .order('id')
+          .range(from, from + PAGE - 1);
+        // Table missing: migration 0003 has not been run yet.
+        if (error && (error.code === 'PGRST205' || error.code === '42P01')) throw new RemovalsUnavailableError();
+        const page = check({ data, error }) as Removal[];
+        all.push(...page);
+        if (page.length < PAGE) return all;
+      }
     },
     subscribeItems(onChange) {
       // Unique topic: a channel with the same name may still be leaving after a quick remount.

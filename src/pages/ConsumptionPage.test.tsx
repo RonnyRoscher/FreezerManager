@@ -82,3 +82,11 @@ test('shows other errors as load errors', async () => {
   renderApp('#/verbrauch', repo);
   expect(await screen.findByText('Daten konnten nicht geladen werden.')).toBeInTheDocument();
 });
+
+test('falls back to all categories when the remembered one has nothing to show', async () => {
+  sessionStorage.setItem('fm.consumptionCategory', 'cat-gone');
+  await openPage();
+  expect(await screen.findByRole('region', { name: 'Fleisch' })).toBeInTheDocument();
+  expect(screen.getByRole('region', { name: 'Gemüse' })).toBeInTheDocument();
+  expect((screen.getByLabelText('Kategorie') as HTMLSelectElement).value).toBe('');
+});

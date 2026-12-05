@@ -88,7 +88,9 @@ export function ConsumptionPage() {
     () => (state.kind === 'ready' ? buildConsumption(state.data.items, state.data.removals, state.data.categories, today) : []),
     [state, today],
   );
-  const shown = consumption.filter((c) => !categoryKey || c.key === categoryKey);
+  // A remembered category with nothing to show (other household, deleted) falls back to all.
+  const selected = consumption.some((c) => c.key === categoryKey) ? categoryKey : '';
+  const shown = consumption.filter((c) => !selected || c.key === selected);
 
   function chooseCategory(key: string) {
     setCategoryKey(key);
@@ -121,7 +123,7 @@ export function ConsumptionPage() {
             <div className="toolbar">
               <label>
                 Kategorie
-                <select value={categoryKey} onChange={(e) => chooseCategory(e.target.value)}>
+                <select value={selected} onChange={(e) => chooseCategory(e.target.value)}>
                   <option value="">Alle Kategorien</option>
                   {consumption.map((c) => (
                     <option key={c.key} value={c.key}>

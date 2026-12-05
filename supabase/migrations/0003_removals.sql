@@ -55,7 +55,7 @@ create function public.unlog_item_removal() returns trigger
   set search_path = ''
 as $$
 begin
-  delete from public.removals r where r.item_id = new.id;
+  delete from public.removals r where r.item_id = new.id and r.household_id = new.household_id;
   return new;
 end;
 $$;

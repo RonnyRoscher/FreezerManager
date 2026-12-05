@@ -78,6 +78,24 @@ describe('0003 removals log', () => {
     expect(await removals(null)).toHaveLength(0);
   });
 
+  it('an item with the same id in another household does not clear the log', async () => {
+    const { db, removals, takeItem } = await removalsDb();
+    await takeItem();
+    const other = await addUser(db, 'other@example.com');
+    const h2 = (await db.query<{ id: string }>("insert into households (name) values ('Andere') returning id")).rows[0].id;
+    await db.query('update profiles set household_id = $1 where user_id = $2', [h2, other]);
+    await asUser(db, other, async (tx) => {
+      const f = (await tx.query<{ id: string }>("insert into freezers (name) values ('B') returning id")).rows[0].id;
+      const c = (await tx.query<{ id: string }>("insert into compartments (freezer_id, name) values ($1, 'B') returning id", [f])).rows[0].id;
+      const k = (await tx.query<{ id: string }>("insert into categories (name, max_months) values ('Fisch', 4) returning id")).rows[0].id;
+      await tx.query(
+        "insert into items (id, short_code, name, category_id, compartment_id, frozen_at) values ($1, 'X9X9', 'Kopie', $2, $3, '2026-01-01')",
+        [ITEM_ID, k, c],
+      );
+    });
+    expect(await removals()).toHaveLength(1);
+  });
+
   it('clients cannot write the log', async () => {
     const { db, user, household, removals, takeItem } = await removalsDb();
     await takeItem();
