@@ -67,8 +67,8 @@ Schöne, passende Fotos sollen die Ansicht angenehm und schnell erfassbar machen
   Eintrags).
 - Gruppen innerhalb einer Kategorie nach ältestem Einfrierdatum sortiert, älteste zuerst; bei
   Gleichstand alphabetisch. *(Meine Entscheidung: was zuerst weg muss, steht vorne.)*
-- **Einträge:** Tipp auf eine Gruppen-Kachel zeigt unter der Gruppenreihe die einzelnen
-  Einträge mit der bestehenden `ItemRow` (nach Alter sortiert), von dort wie gewohnt zum
+- **Einträge:** Gruppen-Kacheln lassen sich ebenfalls aufklappen (Wunsch des Nutzers): Tipp auf
+  eine Gruppen-Kachel zeigt unter der Gruppenreihe die Liste der enthaltenen Einträge mit der bestehenden `ItemRow` (nach Alter sortiert), von dort wie gewohnt zum
   Eintrag / Entnehmen. Höchstens eine Gruppe offen.
 - Kacheln sind Buttons mit `aria-expanded`; Raster passt sich der Breite an (am Handy 2–3,
   am PC mehr Spalten). Fotos im Seitenverhältnis 4 : 3, `object-fit: cover`.
