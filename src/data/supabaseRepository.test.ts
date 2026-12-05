@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createSupabaseRepository, rowToItemView } from './supabaseRepository';
+import { RemovalsUnavailableError } from './repository';
 import { cellar, drawer2, meat } from '../test/fixtures';
 
 test('rowToItemView lifts the nested freezer out of the compartment', () => {
@@ -170,5 +171,31 @@ describe('households', () => {
   test('getProfile: null when not signed in', async () => {
     const { client } = fakeClient();
     expect(await createSupabaseRepository(client).getProfile()).toBeNull();
+  });
+});
+
+describe('listRemovals', () => {
+  function clientFailingWith(code: string) {
+    const result = { data: null, error: { code, message: 'failed', details: '', hint: '' } };
+    const builder: Record<string, unknown> = {
+      select: () => builder,
+      order: () => builder,
+      then: (res: (v: unknown) => unknown, rej?: (e: unknown) => unknown) => Promise.resolve(result).then(res, rej),
+    };
+    return { from: () => builder } as unknown as SupabaseClient;
+  }
+
+  test('maps a missing table to RemovalsUnavailableError', async () => {
+    for (const code of ['PGRST205', '42P01']) {
+      await expect(createSupabaseRepository(clientFailingWith(code)).listRemovals()).rejects.toBeInstanceOf(
+        RemovalsUnavailableError,
+      );
+    }
+  });
+
+  test('passes other errors on', async () => {
+    const error = await createSupabaseRepository(clientFailingWith('500')).listRemovals().catch((e: unknown) => e);
+    expect(error).not.toBeInstanceOf(RemovalsUnavailableError);
+    expect(error).toMatchObject({ code: '500' });
   });
 });

@@ -1,9 +1,9 @@
 import type { PostgrestError, SupabaseClient } from '@supabase/supabase-js';
 import { appBaseUrl } from '../domain/qrUrl';
 import { normalizeShortCode } from '../domain/shortCode';
-import type { Category, Compartment, Freezer, HouseholdRef, Item, ItemView } from '../domain/types';
+import type { Category, Compartment, Freezer, HouseholdRef, Item, ItemView, Removal } from '../domain/types';
 import { createWithShortCode } from './createWithShortCode';
-import { DuplicateShortCodeError, InUseError, type Repository, type Session } from './repository';
+import { DuplicateShortCodeError, InUseError, RemovalsUnavailableError, type Repository, type Session } from './repository';
 
 const ITEM_SELECT = '*, category:categories(*), compartment:compartments(*, freezer:freezers(*))';
 
@@ -124,6 +124,15 @@ export function createSupabaseRepository(client: SupabaseClient): Repository {
     },
     async restoreItem(item) {
       check(await client.from('items').insert(item));
+    },
+    async listRemovals() {
+      const { data, error } = await client
+        .from('removals')
+        .select('id,item_id,name,category_id,category_name,quantity,frozen_at,removed_at')
+        .order('removed_at');
+      // Table missing: migration 0003 has not been run yet.
+      if (error && (error.code === 'PGRST205' || error.code === '42P01')) throw new RemovalsUnavailableError();
+      return check({ data, error }) as Removal[];
     },
     subscribeItems(onChange) {
       // Unique topic: a channel with the same name may still be leaving after a quick remount.

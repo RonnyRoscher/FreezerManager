@@ -8,6 +8,7 @@ import type {
   ItemView,
   Profile,
   ProfileSummary,
+  Removal,
 } from '../domain/types';
 import { createWithShortCode } from './createWithShortCode';
 import { DuplicateShortCodeError, InUseError, type Repository, type Session } from './repository';
@@ -17,6 +18,7 @@ export type MemorySeed = {
   compartments?: Compartment[];
   categories?: Category[];
   items?: Item[];
+  removals?: Removal[];
   session?: Session;
   profile?: Profile;
   households?: HouseholdRef[];
@@ -28,6 +30,7 @@ type Bucket = {
   compartments: Compartment[];
   categories: Category[];
   items: Item[];
+  removals: Removal[];
 };
 
 const DEFAULT_CATEGORIES: [string, number][] = [
@@ -83,12 +86,14 @@ export function createMemoryRepository(seed: MemorySeed = {}): Repository {
     compartments: [...(seed.compartments ?? [])],
     categories: [...(seed.categories ?? [])],
     items: [...(seed.items ?? [])],
+    removals: [...(seed.removals ?? [])],
   });
   const emptyBucket = (): Bucket => ({
     freezers: [],
     compartments: [],
     categories: [],
     items: [],
+    removals: [],
   });
   const activeKey = () => (profile.isAdmin ? active?.id : undefined) ?? profile.household?.id ?? '';
   const bucket = (): Bucket => {
@@ -198,13 +203,31 @@ export function createMemoryRepository(seed: MemorySeed = {}): Repository {
       const existing = b.items.find((i) => i.id === id);
       if (!existing) return null;
       b.items = b.items.filter((i) => i.id !== id);
+      // Like the database trigger in 0003: every deleted item is logged as a withdrawal.
+      b.removals = [
+        ...b.removals,
+        {
+          id: crypto.randomUUID(),
+          item_id: existing.id,
+          name: existing.name,
+          category_id: existing.category_id,
+          category_name: b.categories.find((c) => c.id === existing.category_id)?.name ?? '',
+          quantity: existing.quantity,
+          frozen_at: existing.frozen_at,
+          removed_at: new Date().toISOString(),
+        },
+      ];
       notifyItems();
       return existing;
     },
     async restoreItem(item) {
       const b = bucket();
       b.items = upsert(b.items, item);
+      b.removals = b.removals.filter((r) => r.item_id !== item.id);
       notifyItems();
+    },
+    async listRemovals() {
+      return [...bucket().removals].sort((x, y) => x.removed_at.localeCompare(y.removed_at));
     },
     subscribeItems(onChange) {
       itemListeners.add(onChange);

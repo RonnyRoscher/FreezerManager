@@ -20,6 +20,18 @@ export type Item = {
 
 export type ItemInput = Omit<Item, 'id' | 'short_code' | 'created_at'>;
 
+/** A withdrawn item as logged by the database (table removals). removed_at is an ISO timestamp. */
+export type Removal = {
+  id: string;
+  item_id: string;
+  name: string;
+  category_id: string | null;
+  category_name: string;
+  quantity: string | null;
+  frozen_at: string;
+  removed_at: string;
+};
+
 export type ItemView = Item & { category: Category; compartment: Compartment; freezer: Freezer };
 
 export type ExpiryStatus = 'ok' | 'soon' | 'overdue';

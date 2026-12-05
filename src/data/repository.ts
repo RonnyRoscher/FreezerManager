@@ -10,6 +10,7 @@ import type {
   ItemView,
   Profile,
   ProfileSummary,
+  Removal,
 } from '../domain/types';
 
 /** Thrown when deleting a freezer, compartment or category that still has items. */
@@ -17,6 +18,14 @@ export class InUseError extends Error {
   constructor(public count: number) {
     super(`In use by ${count} items`);
     this.name = 'InUseError';
+  }
+}
+
+/** The withdrawal log does not exist yet (database migration 0003 not run). */
+export class RemovalsUnavailableError extends Error {
+  constructor() {
+    super('Removals log not set up');
+    this.name = 'RemovalsUnavailableError';
   }
 }
 
@@ -52,6 +61,8 @@ export interface Repository {
   /** Re-inserts a removed item with the same id and short code. */
   restoreItem(item: Item): Promise<void>;
   subscribeItems(onChange: () => void): () => void;
+  /** Withdrawals of the active household, oldest first. */
+  listRemovals(): Promise<Removal[]>;
 
   listFreezers(): Promise<FreezerWithCompartments[]>;
   saveFreezer(f: FreezerDraft): Promise<Freezer>;

@@ -26,3 +26,10 @@ test('demo items have valid unique ids and short codes, with groups for the tile
   expect(new Set(items.map((i) => i.short_code)).size).toBe(items.length);
   expect(items.filter((i) => i.name.startsWith('Bachforelle'))).toHaveLength(2);
 });
+
+test('has a removal history for the consumption page', async () => {
+  const removals = await createDemoRepository().listRemovals();
+  expect(removals.length).toBeGreaterThanOrEqual(10);
+  expect(new Set(removals.map((r) => r.removed_at.slice(0, 7))).size).toBeGreaterThanOrEqual(3);
+  expect(removals.some((r) => r.name.startsWith('Bachforelle'))).toBe(true);
+});

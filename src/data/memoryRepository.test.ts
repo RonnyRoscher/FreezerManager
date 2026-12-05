@@ -221,3 +221,41 @@ describe('households', () => {
     await expect(repo.setActiveHousehold(null)).rejects.toThrow('Nur für Admins');
   });
 });
+
+describe('removals', () => {
+  test('removeItem logs a removal and restoreItem takes it back', async () => {
+    const repo = setup();
+    const item = await repo.createItem(input);
+    const removed = (await repo.removeItem(item.id))!;
+    const [log] = await repo.listRemovals();
+    expect(log).toMatchObject({
+      item_id: item.id,
+      name: 'Hackfleisch',
+      category_id: meat.id,
+      category_name: 'Fleisch',
+      quantity: '500 g',
+      frozen_at: '2026-10-18',
+    });
+    expect(Number.isNaN(Date.parse(log.removed_at))).toBe(false);
+    await repo.restoreItem(removed);
+    expect(await repo.listRemovals()).toEqual([]);
+  });
+
+  test('removals are kept per household', async () => {
+    const repo = setup();
+    const item = await repo.createItem(input);
+    await repo.removeItem(item.id);
+    const mueller = await repo.createHousehold('Müller');
+    await repo.setActiveHousehold(mueller.id);
+    expect(await repo.listRemovals()).toEqual([]);
+  });
+
+  test('seeded removals are listed', async () => {
+    const removal = {
+      id: 'r1', item_id: 'i1', name: 'Bachforelle 8/26', category_id: meat.id, category_name: 'Fleisch',
+      quantity: null, frozen_at: '2026-06-10', removed_at: '2026-11-01T10:00:00Z',
+    };
+    const repo = createMemoryRepository({ categories: [meat], removals: [removal] });
+    expect(await repo.listRemovals()).toEqual([removal]);
+  });
+});
