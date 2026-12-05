@@ -1,0 +1,246 @@
+{
+  "categories": {
+    "fertiggerichte": {
+      "file": "File:Egyptian food Koshary.jpg",
+      "title": "Fertiggerichte"
+    },
+    "fisch": {
+      "file": "File:South Atlantic fish on display in Hout Bay.JPG",
+      "title": "Fisch"
+    },
+    "fonds": {
+      "file": "File:Fish soup on a Carp Day festival 01.jpg",
+      "title": "Fonds"
+    },
+    "geflügel": {
+      "file": "File:Kycklingfilé.jpg",
+      "title": "Geflügel"
+    },
+    "gemüse": {
+      "file": "File:Fresh Vegetables display in Iloilo Terminal Public Market 12.jpg",
+      "title": "Gemüse"
+    },
+    "gewürze": {
+      "file": "File:بهارات تركية.png",
+      "title": "Gewürze"
+    },
+    "honig": {
+      "file": "File:Antiguan honey products at an exhibition in Saint Lucia.jpg",
+      "title": "Honig"
+    },
+    "kompott": {
+      "file": "File:Apricot compote in glass jar.jpg",
+      "title": "Kompott"
+    },
+    "kräuter": {
+      "file": "File:Freshly picked herbs held high against a lush green backdrop in an outdoor farm setting.jpg",
+      "title": "Kräuter"
+    },
+    "marmelade/gelees": {
+      "file": "File:Jam jar, Kazakhstan.jpg",
+      "title": "Marmelade/Gelees"
+    },
+    "obst": {
+      "file": "File:HK food blue plastic basket 生果 fresh fruit 啤梨 pears Feb 2017 IX1 001.jpg",
+      "title": "Obst"
+    },
+    "pilze": {
+      "file": "File:Mushrooms - Funghi (14563956840).jpg",
+      "title": "Pilze"
+    },
+    "speise-eis": {
+      "file": "File:Ice cream with garnish.jpg",
+      "title": "Speise-Eis"
+    },
+    "suppen & soßen": {
+      "file": "File:Bowl of lentil soup with green and red lentils.jpg",
+      "title": "Suppen & Soßen"
+    },
+    "fleisch": {
+      "file": "File:17-09-21-Schmetterlingsschnitt-329 RR71584.jpg",
+      "title": "Fleisch"
+    },
+    "brot & backwaren": {
+      "file": "File:Loaves of Bread (Unsplash).jpg",
+      "title": "Brot & Backwaren"
+    },
+    "sonstiges": {
+      "file": "File:Congelatore.JPG",
+      "title": "Sonstiges"
+    }
+  },
+  "groups": {
+    "fertiggerichte/buletten": {
+      "file": "File:020230716 Frikadelle mit Gemüse und Kartoffeln.jpg",
+      "title": "Buletten"
+    },
+    "fertiggerichte/hühnchen": {
+      "file": "File:Liat Portal for Foodie Disorder - Roasted chicken with vegetables and white rice.jpg",
+      "title": "Hühnchen"
+    },
+    "fisch/bachforelle": {
+      "file": "File:Salmo trutta fario.jpg",
+      "title": "Bachforelle"
+    },
+    "fisch/bachsaibling": {
+      "file": "File:Salvelinus fontinalis (coaster brook trout) 1.jpg",
+      "title": "Bachsaibling"
+    },
+    "fisch/döbel": {
+      "file": "File:Squalius cephalus I.jpg",
+      "title": "Döbel"
+    },
+    "fisch/flussbarsch": {
+      "file": "File:Perca fluviatilis 2008 G1.jpg",
+      "title": "Flussbarsch"
+    },
+    "fisch/roher rogen": {
+      "file": "File:Roe Ameiurus nebulosus.jpg",
+      "title": "Roher Rogen"
+    },
+    "fisch/spk-karpfen": {
+      "file": "File:Cyprinus carpio 2021 G2.jpg",
+      "title": "SpK-Karpfen"
+    },
+    "fisch/stör": {
+      "file": "File:Acipenser oxyrhynchus.jpg",
+      "title": "Stör"
+    },
+    "fonds/fisch-fond": {
+      "file": "File:Gefilte fish - step 16.JPG",
+      "title": "Fisch-Fond"
+    },
+    "fonds/geflügel fond": {
+      "file": "File:Chicken Stock.jpg",
+      "title": "Geflügel Fond"
+    },
+    "geflügel/hühnchen": {
+      "file": "File:Raw chicken slices.jpg",
+      "title": "Hühnchen"
+    },
+    "geflügel/pute hals": {
+      "file": "File:Ocellated turkey, peacock turkey.JPG",
+      "title": "Pute Hals"
+    },
+    "geflügel/pute halsfleisch": {
+      "file": "File:Ocellated turkey, peacock turkey.JPG",
+      "title": "Pute Halsfleisch"
+    },
+    "geflügel/pute schnitzel": {
+      "file": "File:Sliced turkey thigh.jpg",
+      "title": "Pute Schnitzel"
+    },
+    "gemüse/bärlauch": {
+      "file": "File:Allium ursinum 122920090.jpg",
+      "title": "Bärlauch"
+    },
+    "gemüse/bohnen": {
+      "file": "File:Green Beans 1.jpg",
+      "title": "Bohnen"
+    },
+    "gemüse/brennnessel spinat": {
+      "file": "File:2020 year. Herbarium. Urtica dioica. img-022.jpg",
+      "title": "Brennnessel Spinat"
+    },
+    "gemüse/kohlrabi": {
+      "file": "File:Brassica oleracea var. gongylodes (kohlrabi).jpg",
+      "title": "Kohlrabi"
+    },
+    "gemüse/möhren": {
+      "file": "File:Carrots at Ljubljana Central Market.JPG",
+      "title": "Möhren"
+    },
+    "gewürze/chili": {
+      "file": "File:Red chili peppers drying on a footbridge.jpg",
+      "title": "Chili"
+    },
+    "gewürze/pfeffer": {
+      "file": "File:Tellicherry Black Peppercorns.jpg",
+      "title": "Pfeffer"
+    },
+    "gewürze/piment": {
+      "file": "File:WholeAllspice.JPG",
+      "title": "Piment"
+    },
+    "gewürze/safran": {
+      "file": "File:Safran-Weinviertel Niederreiter 2 Gramm 8285.jpg",
+      "title": "Safran"
+    },
+    "gewürze/senf": {
+      "file": "File:Senf-Variationen.jpg",
+      "title": "Senf"
+    },
+    "gewürze/wacholder": {
+      "file": "File:Juniper berries 1776.jpg",
+      "title": "Wacholder"
+    },
+    "honig/honig": {
+      "file": "File:Runny hunny.jpg",
+      "title": "Honig"
+    },
+    "kompott/brombeere": {
+      "file": "File:Blackberries (Rubus fruticosus).jpg",
+      "title": "Brombeere"
+    },
+    "kompott/heidelbeeren": {
+      "file": "File:Dish of blueberries.jpg",
+      "title": "Heidelbeeren"
+    },
+    "kompott/johannes beere": {
+      "file": "File:Redcurrant (Ribes rubrum) fruits.jpg",
+      "title": "Johannes Beere"
+    },
+    "kompott/pflaume": {
+      "file": "File:LaetitiaPortugal.JPG",
+      "title": "Pflaume"
+    },
+    "kompott/stachelbeere": {
+      "file": "File:Gooseberries.jpg",
+      "title": "Stachelbeere"
+    },
+    "kräuter/basilikum blätter": {
+      "file": "File:L Basil 1.jpg",
+      "title": "Basilikum Blätter"
+    },
+    "kräuter/dill": {
+      "file": "File:Dill for sale.jpg",
+      "title": "Dill"
+    },
+    "kräuter/estragon": {
+      "file": "File:Artemisia dracunculus Bylica estragon 2021-04-27 01.jpg",
+      "title": "Estragon"
+    },
+    "kräuter/petersilie": {
+      "file": "File:Petroselinum crispum 003.JPG",
+      "title": "Petersilie"
+    },
+    "kräuter/rosmarien": {
+      "file": "File:Rosmarinus officinalis (1).jpg",
+      "title": "Rosmarien"
+    },
+    "marmelade/gelees/holunder": {
+      "file": "File:Elderberry (Sambucus canadensis) (6222073617).jpg",
+      "title": "Holunder"
+    },
+    "marmelade/gelees/johannes beere": {
+      "file": "File:Redcurrant jelly (2699068744).jpg",
+      "title": "Johannes Beere"
+    },
+    "obst/heidelbeeren": {
+      "file": "File:Aberdeenshire blueberries.jpg",
+      "title": "Heidelbeeren"
+    },
+    "pilze/waldpilze": {
+      "file": "File:Edible fungi in basket 2009 G1 (cropped).jpg",
+      "title": "Waldpilze"
+    },
+    "speise-eis/eiscreme": {
+      "file": "File:Citta di Palazzolo sull'Oglio - Ice cream cone.jpg",
+      "title": "Eiscreme"
+    },
+    "suppen & soßen/hühnchen": {
+      "file": "File:Chicken Noodle Soup US.jpg",
+      "title": "Hühnchen"
+    }
+  }
+}

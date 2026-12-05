@@ -1,1 +1,486 @@
-{ "categories": {}, "groups": {} }
+{
+  "categories": {
+    "brot & backwaren": {
+      "file": "brot-backwaren.webp",
+      "title": "Brot & Backwaren",
+      "author": "Clark Young clark1",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Loaves_of_Bread_(Unsplash).jpg"
+    },
+    "fertiggerichte": {
+      "file": "fertiggerichte.webp",
+      "title": "Fertiggerichte",
+      "author": "Dina Said",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Egyptian_food_Koshary.jpg"
+    },
+    "fisch": {
+      "file": "fisch.webp",
+      "title": "Fisch",
+      "author": "Islahaddow",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:South_Atlantic_fish_on_display_in_Hout_Bay.JPG"
+    },
+    "fleisch": {
+      "file": "fleisch.webp",
+      "title": "Fleisch",
+      "author": "Ralf Roletschek",
+      "license": "CC BY 3.0 de",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/de/deed.en",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:17-09-21-Schmetterlingsschnitt-329_RR71584.jpg"
+    },
+    "fonds": {
+      "file": "fonds.webp",
+      "title": "Fonds",
+      "author": "Miomir Magdevski",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fish_soup_on_a_Carp_Day_festival_01.jpg"
+    },
+    "geflügel": {
+      "file": "gefluegel.webp",
+      "title": "Geflügel",
+      "author": "Dnor",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kycklingfil%C3%A9.jpg"
+    },
+    "gemüse": {
+      "file": "gemuese.webp",
+      "title": "Gemüse",
+      "author": "OnlyJanz",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fresh_Vegetables_display_in_Iloilo_Terminal_Public_Market_12.jpg"
+    },
+    "gewürze": {
+      "file": "gewuerze.webp",
+      "title": "Gewürze",
+      "author": "F.albatran",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%D8%A8%D9%87%D8%A7%D8%B1%D8%A7%D8%AA_%D8%AA%D8%B1%D9%83%D9%8A%D8%A9.png"
+    },
+    "honig": {
+      "file": "honig.webp",
+      "title": "Honig",
+      "author": "Government of Antigua and Barbuda",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Antiguan_honey_products_at_an_exhibition_in_Saint_Lucia.jpg"
+    },
+    "kompott": {
+      "file": "kompott.webp",
+      "title": "Kompott",
+      "author": "Kotivalo",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Apricot_compote_in_glass_jar.jpg"
+    },
+    "kräuter": {
+      "file": "kraeuter.webp",
+      "title": "Kräuter",
+      "author": "Shixart1985",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Freshly_picked_herbs_held_high_against_a_lush_green_backdrop_in_an_outdoor_farm_setting.jpg"
+    },
+    "marmelade/gelees": {
+      "file": "marmelade-gelees.webp",
+      "title": "Marmelade/Gelees",
+      "author": "Nurken",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jam_jar,_Kazakhstan.jpg"
+    },
+    "obst": {
+      "file": "obst.webp",
+      "title": "Obst",
+      "author": "Doriaviadicmeih",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:HK_food_blue_plastic_basket_%E7%94%9F%E6%9E%9C_fresh_fruit_%E5%95%A4%E6%A2%A8_pears_Feb_2017_IX1_001.jpg"
+    },
+    "pilze": {
+      "file": "pilze.webp",
+      "title": "Pilze",
+      "author": "fotokoci",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mushrooms_-_Funghi_(14563956840).jpg"
+    },
+    "sonstiges": {
+      "file": "sonstiges.webp",
+      "title": "Sonstiges",
+      "author": "Tiefkuehlfan",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Congelatore.JPG"
+    },
+    "speise-eis": {
+      "file": "speise-eis.webp",
+      "title": "Speise-Eis",
+      "author": "Izak.50",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ice_cream_with_garnish.jpg"
+    },
+    "suppen & soßen": {
+      "file": "suppen-sossen.webp",
+      "title": "Suppen & Soßen",
+      "author": "Whoisjohngalt",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bowl_of_lentil_soup_with_green_and_red_lentils.jpg"
+    }
+  },
+  "groups": {
+    "fertiggerichte/buletten": {
+      "file": "fertiggerichte--buletten.webp",
+      "title": "Buletten",
+      "author": "Silar",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:020230716_Frikadelle_mit_Gem%C3%BCse_und_Kartoffeln.jpg"
+    },
+    "fertiggerichte/hühnchen": {
+      "file": "fertiggerichte--huehnchen.webp",
+      "title": "Hühnchen",
+      "author": "HaJunkiyada",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Roasted_chicken_with_vegetables_and_white_rice.jpg"
+    },
+    "fisch/bachforelle": {
+      "file": "fisch--bachforelle.webp",
+      "title": "Bachforelle",
+      "author": "Robermix",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Salmo_trutta_fario.jpg"
+    },
+    "fisch/bachsaibling": {
+      "file": "fisch--bachsaibling.webp",
+      "title": "Bachsaibling",
+      "author": "James St. John",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Salvelinus_fontinalis_(coaster_brook_trout)_1.jpg"
+    },
+    "fisch/döbel": {
+      "file": "fisch--doebel.webp",
+      "title": "Döbel",
+      "author": "Pohled 111",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Squalius_cephalus_I.jpg"
+    },
+    "fisch/flussbarsch": {
+      "file": "fisch--flussbarsch.webp",
+      "title": "Flussbarsch",
+      "author": "George Chernilevsky",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Perca_fluviatilis_2008_G1.jpg"
+    },
+    "fisch/roher rogen": {
+      "file": "fisch--roher-rogen.webp",
+      "title": "Roher Rogen",
+      "author": "Alter welt",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Roe_Ameiurus_nebulosus.jpg"
+    },
+    "fisch/spk-karpfen": {
+      "file": "fisch--spk-karpfen.webp",
+      "title": "SpK-Karpfen",
+      "author": "George Chernilevsky",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cyprinus_carpio_2021_G2.jpg"
+    },
+    "fisch/stör": {
+      "file": "fisch--stoer.webp",
+      "title": "Stör",
+      "author": "Duane Raver/U.S. Fish and Wildlife Service",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Acipenser_oxyrhynchus.jpg"
+    },
+    "fonds/fisch-fond": {
+      "file": "fonds--fisch-fond.webp",
+      "title": "Fisch-Fond",
+      "author": "Olaf.herfurth",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gefilte_fish_-_step_16.JPG"
+    },
+    "fonds/geflügel fond": {
+      "file": "fonds--gefluegel-fond.webp",
+      "title": "Geflügel Fond",
+      "author": "TheCulinaryGeek",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chicken_Stock.jpg"
+    },
+    "geflügel/hühnchen": {
+      "file": "gefluegel--huehnchen.webp",
+      "title": "Hühnchen",
+      "author": "kakyusei",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Raw_chicken_slices.jpg"
+    },
+    "geflügel/pute hals": {
+      "file": "gefluegel--pute-hals.webp",
+      "title": "Pute Hals",
+      "author": "Делфина",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ocellated_turkey,_peacock_turkey.JPG"
+    },
+    "geflügel/pute halsfleisch": {
+      "file": "gefluegel--pute-halsfleisch.webp",
+      "title": "Pute Halsfleisch",
+      "author": "Делфина",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ocellated_turkey,_peacock_turkey.JPG"
+    },
+    "geflügel/pute schnitzel": {
+      "file": "gefluegel--pute-schnitzel.webp",
+      "title": "Pute Schnitzel",
+      "author": "Fumikas Sagisavas",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sliced_turkey_thigh.jpg"
+    },
+    "gemüse/bohnen": {
+      "file": "gemuese--bohnen.webp",
+      "title": "Bohnen",
+      "author": "Gaurav Dhwaj Khadka",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Green_Beans_1.jpg"
+    },
+    "gemüse/brennnessel spinat": {
+      "file": "gemuese--brennnessel-spinat.webp",
+      "title": "Brennnessel Spinat",
+      "author": "Dmitry Makeev",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:2020_year._Herbarium._Urtica_dioica._img-022.jpg"
+    },
+    "gemüse/bärlauch": {
+      "file": "gemuese--baerlauch.webp",
+      "title": "Bärlauch",
+      "author": "William Stephens",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Allium_ursinum_122920090.jpg"
+    },
+    "gemüse/kohlrabi": {
+      "file": "gemuese--kohlrabi.webp",
+      "title": "Kohlrabi",
+      "author": "Unknown",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Brassica_oleracea_var._gongylodes_(kohlrabi).jpg"
+    },
+    "gemüse/möhren": {
+      "file": "gemuese--moehren.webp",
+      "title": "Möhren",
+      "author": "domdomegg",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Carrots_at_Ljubljana_Central_Market.JPG"
+    },
+    "gewürze/chili": {
+      "file": "gewuerze--chili.webp",
+      "title": "Chili",
+      "author": "Basile Morin",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Red_chili_peppers_drying_on_a_footbridge.jpg"
+    },
+    "gewürze/pfeffer": {
+      "file": "gewuerze--pfeffer.webp",
+      "title": "Pfeffer",
+      "author": "Misterneedlemouse",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tellicherry_Black_Peppercorns.jpg"
+    },
+    "gewürze/piment": {
+      "file": "gewuerze--piment.webp",
+      "title": "Piment",
+      "author": "Jonathunder",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:WholeAllspice.JPG"
+    },
+    "gewürze/safran": {
+      "file": "gewuerze--safran.webp",
+      "title": "Safran",
+      "author": "Hubertl",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Safran-Weinviertel_Niederreiter_2_Gramm_8285.jpg"
+    },
+    "gewürze/senf": {
+      "file": "gewuerze--senf.webp",
+      "title": "Senf",
+      "author": "Rainer Zenz",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Senf-Variationen.jpg"
+    },
+    "gewürze/wacholder": {
+      "file": "gewuerze--wacholder.webp",
+      "title": "Wacholder",
+      "author": "Chris Light",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Juniper_berries_1776.jpg"
+    },
+    "honig/honig": {
+      "file": "honig--honig.webp",
+      "title": "Honig",
+      "author": "Scott Bauer, USDA ARS",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Runny_hunny.jpg"
+    },
+    "kompott/brombeere": {
+      "file": "kompott--brombeere.webp",
+      "title": "Brombeere",
+      "author": "Ivar Leidus",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Blackberries_(Rubus_fruticosus).jpg"
+    },
+    "kompott/heidelbeeren": {
+      "file": "kompott--heidelbeeren.webp",
+      "title": "Heidelbeeren",
+      "author": "Petar Milošević",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dish_of_blueberries.jpg"
+    },
+    "kompott/johannes beere": {
+      "file": "kompott--johannes-beere.webp",
+      "title": "Johannes Beere",
+      "author": "Ivar Leidus",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Redcurrant_(Ribes_rubrum)_fruits.jpg"
+    },
+    "kompott/pflaume": {
+      "file": "kompott--pflaume.webp",
+      "title": "Pflaume",
+      "author": "Notafly",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:LaetitiaPortugal.JPG"
+    },
+    "kompott/stachelbeere": {
+      "file": "kompott--stachelbeere.webp",
+      "title": "Stachelbeere",
+      "author": "neurovelho",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gooseberries.jpg"
+    },
+    "kräuter/basilikum blätter": {
+      "file": "kraeuter--basilikum-blaetter.webp",
+      "title": "Basilikum Blätter",
+      "author": "Luwenn",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:L_Basil_1.jpg"
+    },
+    "kräuter/dill": {
+      "file": "kraeuter--dill.webp",
+      "title": "Dill",
+      "author": "Jeffery Martin",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dill_for_sale.jpg"
+    },
+    "kräuter/estragon": {
+      "file": "kraeuter--estragon.webp",
+      "title": "Estragon",
+      "author": "Agnieszka Kwiecień, Nova",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Artemisia_dracunculus_Bylica_estragon_2021-04-27_01.jpg"
+    },
+    "kräuter/petersilie": {
+      "file": "kraeuter--petersilie.webp",
+      "title": "Petersilie",
+      "author": "H. Zell",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Petroselinum_crispum_003.JPG"
+    },
+    "kräuter/rosmarien": {
+      "file": "kraeuter--rosmarien.webp",
+      "title": "Rosmarien",
+      "author": "T137",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rosmarinus_officinalis_(1).jpg"
+    },
+    "marmelade/gelees/holunder": {
+      "file": "marmelade-gelees--holunder.webp",
+      "title": "Holunder",
+      "author": "Bob Peterson from North Palm Beach, Florida, Planet Earth!",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Elderberry_(Sambucus_canadensis)_(6222073617).jpg"
+    },
+    "marmelade/gelees/johannes beere": {
+      "file": "marmelade-gelees--johannes-beere.webp",
+      "title": "Johannes Beere",
+      "author": "Amanda Slater from Coventry, West Midlands, UK",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Redcurrant_jelly_(2699068744).jpg"
+    },
+    "obst/heidelbeeren": {
+      "file": "obst--heidelbeeren.webp",
+      "title": "Heidelbeeren",
+      "author": "Mx. Granger",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aberdeenshire_blueberries.jpg"
+    },
+    "pilze/waldpilze": {
+      "file": "pilze--waldpilze.webp",
+      "title": "Waldpilze",
+      "author": "George Chernilevsky",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Edible_fungi_in_basket_2009_G1_(cropped).jpg"
+    },
+    "speise-eis/eiscreme": {
+      "file": "speise-eis--eiscreme.webp",
+      "title": "Eiscreme",
+      "author": "Amanda Slater",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Citta_di_Palazzolo_sull%27Oglio_-_Ice_cream_cone.jpg"
+    },
+    "suppen & soßen/hühnchen": {
+      "file": "suppen-sossen--huehnchen.webp",
+      "title": "Hühnchen",
+      "author": "Nichijyou123",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chicken_Noodle_Soup_US.jpg"
+    }
+  }
+}
