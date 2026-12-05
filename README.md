@@ -142,6 +142,19 @@ die Daten eines anderen Haushalts. Jedes Konto gehört zu genau einem Haushalt. 
   update public.profiles set is_admin = true where email = '<E-Mail des Kontos>';
   ```
 
+## Entnahme-Protokoll einrichten (einmalig)
+
+Gilt für ein **bestehendes** Projekt, das schon `0002_households.sql` kennt. `0003_removals.sql`
+legt nur die neue Tabelle `removals` und zwei Trigger an; bestehende Daten bleiben unberührt,
+das Protokoll beginnt leer. Die App funktioniert vorher und nachher; vor der Umstellung zeigt
+nur die Seite „Verbrauch“ „Die Verbrauchsauswertung ist noch nicht eingerichtet.“
+
+1. Im **SQL Editor** den Inhalt von `supabase/migrations/0003_removals.sql` einfügen und
+   ausführen. Nur einmal ausführen; ein zweiter Lauf schlägt fehl und ändert nichts.
+2. `supabase/check-migration.sql` **Teil 3** ausführen: 3a zeigt `0` Entnahmen, 3b listet
+   `items_log_removal` und `items_unlog_removal`.
+3. In der App einen Eintrag entnehmen: Teil 3a zeigt danach `1`. Nach „Rückgängig“ wieder `0`.
+
 ## Umstellung auf Haushalte (einmalig)
 
 Gilt für ein **bestehendes** Projekt, das bisher nur `0001_init.sql` kennt. Die Migration

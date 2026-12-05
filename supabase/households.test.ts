@@ -540,7 +540,8 @@ describe('0002 admin functions', () => {
 describe('supabase/check-migration.sql', () => {
   const sql = readFileSync('supabase/check-migration.sql', 'utf8');
   const part1 = sql.slice(sql.indexOf('-- TEIL 1'), sql.indexOf('-- TEIL 2'));
-  const part2 = sql.slice(sql.indexOf('-- TEIL 2'));
+  const part2 = sql.slice(sql.indexOf('-- TEIL 2'), sql.indexOf('-- TEIL 3'));
+  const part3 = sql.slice(sql.indexOf('-- TEIL 3'));
   const run = async (db: Db, text: string) => {
     const results = await db.exec(text);
     return results.filter((r) => r.fields.length > 0).map((r) => r.rows as Record<string, unknown>[]);
@@ -568,5 +569,14 @@ describe('supabase/check-migration.sql', () => {
     expect(['freezers', 'compartments', 'categories', 'items', 'mitglieder'].map((k) => Number(perHousehold[0][k]))).toEqual([1, 2, 10, 3, 2]);
     expect(orphans).toHaveLength(5);
     expect(orphans.every((r) => Number(r.ohne_haushalt) === 0)).toBe(true);
+  });
+
+  it('part 3 runs after 0003 and shows the empty log and both triggers', async () => {
+    const { db } = await seededLegacyDb();
+    await applyMigration(db, '0002');
+    await applyMigration(db, '0003');
+    const [log, triggers] = await run(db, part3);
+    expect(log).toEqual([{ entnahmen: 0 }]);
+    expect(triggers.map((r) => r.trigger)).toEqual(['items_log_removal', 'items_unlog_removal']);
   });
 });

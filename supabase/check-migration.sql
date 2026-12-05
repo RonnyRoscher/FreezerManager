@@ -1,4 +1,4 @@
--- FreezerManager: Prüfung der Haushalts-Umstellung (nur lesend, ändert nichts).
+-- FreezerManager: Prüfung der Umstellungen (nur lesend, ändert nichts).
 -- Im Supabase SQL Editor jeweils einen Teil markieren und ausführen.
 
 -- ===========================================================================
@@ -34,3 +34,15 @@ union all select 'categories', count(*) from public.categories where household_i
 union all select 'items', count(*) from public.items where household_id is null
 union all select 'profiles', count(*) from public.profiles where household_id is null
 order by tabelle;
+
+-- ===========================================================================
+-- TEIL 3: Entnahme-Protokoll (erst NACH 0003 ausführen)
+-- ===========================================================================
+
+-- 3a) Protokollierte Entnahmen. Direkt nach der Umstellung 0, danach eine je Entnahme.
+select count(*)::int as entnahmen from public.removals;
+
+-- 3b) Beide Trigger müssen aufgeführt sein: items_log_removal und items_unlog_removal.
+select tgname as trigger from pg_trigger
+where tgrelid = 'public.items'::regclass and tgname in ('items_log_removal', 'items_unlog_removal')
+order by tgname;

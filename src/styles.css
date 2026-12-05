@@ -175,9 +175,21 @@ label {
   }
 
   .nav a {
+    flex: 1 1 0;
+    min-width: 0;
     flex-direction: column;
     gap: 0.1rem;
-    font-size: 0.75rem;
+    padding: 0.4rem 0.1rem;
+    font-size: 0.68rem;
+  }
+
+  /* Six entries (admin) must fit a 360 px phone: long labels break with a hyphen. */
+  .nav a > span:last-child {
+    max-width: 100%;
+    text-align: center;
+    line-height: 1.15;
+    hyphens: auto;
+    overflow-wrap: anywhere;
   }
 
   .nav-icon {
@@ -717,6 +729,7 @@ a.button {
 
 .bar-chart {
   width: 100%;
+  max-width: 300px;
   height: auto;
   display: block;
 }
