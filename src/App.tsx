@@ -15,6 +15,7 @@ import { OverviewPage } from './pages/OverviewPage';
 import { ScanPage } from './pages/ScanPage';
 import { SetPasswordPage } from './pages/SetPasswordPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { ConsumptionPage } from './pages/ConsumptionPage';
 import { CreditsPage } from './pages/CreditsPage';
 import { TakePage } from './pages/TakePage';
 
@@ -49,6 +50,7 @@ export default function App({
                 }
               >
                 <Route index element={<OverviewPage />} />
+                <Route path="verbrauch" element={<ConsumptionPage />} />
                 <Route path="new" element={<ItemFormPage />} />
                 <Route path="item/:id" element={<ItemDetailPage />} />
                 <Route path="item/:id/edit" element={<ItemFormPage />} />

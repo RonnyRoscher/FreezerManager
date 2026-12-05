@@ -6,6 +6,7 @@ import { HouseholdBanner } from './HouseholdBanner';
 
 const links = [
   { to: '/', label: 'Übersicht', icon: '☰' },
+  { to: '/verbrauch', label: 'Verbrauch', icon: '◔' },
   { to: '/scan', label: 'Scannen', icon: '⌁' },
   { to: '/new', label: 'Einfrieren', icon: '❄' },
   { to: '/settings', label: 'Einstellungen', icon: '⚙' },

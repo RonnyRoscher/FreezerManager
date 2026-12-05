@@ -8,6 +8,9 @@ Kleine Web-App (PWA) zur Verwaltung von Gefriergut:
   Kamera-App – und „Entnehmen“ tippen. Kurz danach ist „Rückgängig“ möglich.
 - **Übersicht**: als Kacheln (Startansicht), nach Kategorie oder Alter, filterbar nach Gerät, mit Suche. Einträge kurz vor
   bzw. nach Ablauf der Haltbarkeit (je Kategorie einstellbar) sind gelb bzw. rot markiert.
+- **Verbrauch**: wie viel je Kategorie und Gruppe pro Monat entnommen wird, wie lange der Vorrat
+  noch reicht und – bei saisonalen Lebensmitteln – ob er bis zum nächsten Nachschub reicht.
+  Entnahmen werden ab der Datenbank-Umstellung `0003_removals.sql` protokolliert.
 
 Die Daten liegen in [Supabase](https://supabase.com) (Postgres), daher sehen PC und Handy
 immer denselben Stand. Die App selbst wird als statische Seite auf GitHub Pages gehostet.
@@ -20,11 +23,11 @@ Design und Plan: `docs/superpowers/specs/` und `docs/superpowers/plans/`.
 
 1. Unter [supabase.com](https://supabase.com) kostenlos ein Projekt anlegen, Region
    **EU (z. B. Frankfurt)** wählen.
-2. **SQL Editor** öffnen, nacheinander den Inhalt von `supabase/migrations/0001_init.sql` und
-   `supabase/migrations/0002_households.sql` einfügen und ausführen. Das legt Tabellen,
-   Zugriffsregeln und Standardkategorien an. `0002` legt außerdem den Haushalt „Unser
-   Haushalt“ mit den Standardkategorien an. `0001` und `0002` werden jeweils nur einmal
-   ausgeführt.
+2. **SQL Editor** öffnen, nacheinander den Inhalt von `supabase/migrations/0001_init.sql`,
+   `supabase/migrations/0002_households.sql` und `supabase/migrations/0003_removals.sql`
+   einfügen und ausführen. Das legt Tabellen, Zugriffsregeln und Standardkategorien an.
+   `0002` legt außerdem den Haushalt „Unser Haushalt“ mit den Standardkategorien an, `0003`
+   das Entnahme-Protokoll für die Verbrauchsseite. Jede Migration wird nur einmal ausgeführt.
    (Bestehendes Projekt? Dann siehe „Umstellung auf Haushalte“ weiter unten.)
 3. **Authentication › Users › Add user**: eigenen Nutzer (E-Mail + Passwort) anlegen,
    „Auto Confirm User“ aktivieren. Anschließend im SQL Editor sich selbst in den Haushalt

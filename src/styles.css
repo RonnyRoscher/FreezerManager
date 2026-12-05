@@ -652,3 +652,91 @@ a.button {
 .tile-items {
   scroll-margin-bottom: 5.5rem;
 }
+
+/* Consumption */
+.consumption-category {
+  margin-bottom: 1.5rem;
+}
+
+.consumption-summary,
+.consumption-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 240px);
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.consumption-summary h2,
+.consumption-group h3 {
+  margin: 0 0 0.25rem;
+}
+
+.consumption-group h3 {
+  font-size: 1rem;
+}
+
+.consumption-groups {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.consumption-group {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.6rem 0.75rem;
+}
+
+.consumption-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.consumption-forecast {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.forecast-too-little-data,
+.forecast-no-removals,
+.forecast-empty {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.consumption-restock {
+  margin: 0.25rem 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.bar-chart {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.bar-chart .bar {
+  fill: var(--accent);
+}
+
+.bar-chart .bar-axis {
+  stroke: var(--border);
+}
+
+.bar-chart text {
+  fill: var(--muted);
+  font-size: 8px;
+}
+
+@media (max-width: 480px) {
+  .consumption-summary,
+  .consumption-group {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
