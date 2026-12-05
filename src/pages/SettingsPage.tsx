@@ -3,6 +3,8 @@ import { useRepository } from '../data/RepositoryContext';
 import type { Category, FreezerWithCompartments } from '../domain/types';
 import { errorMessage, LOAD_FAILED } from '../lib/messages';
 import { loadDensity, saveDensity } from '../printer/density';
+import { LABEL_SIZE_OPTIONS, loadLabelSize, saveLabelSize } from '../printer/labelSize';
+import type { MediaSize } from '../printer/printJob';
 import { usePrinter } from '../printer/PrinterContext';
 import { printerErrorMessage } from '../printer/printerMessages';
 import { UNSUPPORTED_MESSAGE } from '../printer/printerService';
@@ -97,9 +99,15 @@ function moved<T>(list: T[], index: number, direction: -1 | 1): T[] {
   return next;
 }
 
-function printerSummary(state: ReturnType<typeof usePrinter>['state']): string {
+const sizeKey = (size: MediaSize) => `${size.lengthMm}x${size.widthMm}`;
+
+function printerSummary(state: ReturnType<typeof usePrinter>['state'], fixedSize: MediaSize | null): string {
   if (state.status === 'ready' || state.status === 'printing') {
-    const roll = state.media ? `Etikett ${state.media.lengthMm} × ${state.media.widthMm} mm` : 'Rolle nicht erkannt';
+    const roll = fixedSize
+      ? `Etikett ${fixedSize.lengthMm} × ${fixedSize.widthMm} mm (fest eingestellt)`
+      : state.media
+        ? `Etikett ${state.media.lengthMm} × ${state.media.widthMm} mm`
+        : 'Rolle nicht erkannt';
     return `Verbunden: ${state.model} · ${roll}`;
   }
   if (state.status === 'connecting') return 'Verbinde …';
@@ -109,6 +117,7 @@ function printerSummary(state: ReturnType<typeof usePrinter>['state']): string {
 function PrinterSettings() {
   const { state, connect, disconnect } = usePrinter();
   const [density, setDensity] = useState(loadDensity);
+  const [fixedSize, setFixedSize] = useState(loadLabelSize);
   const [saved, setSaved] = useState(false);
   const [connectError, setConnectError] = useState('');
 
@@ -136,7 +145,7 @@ function PrinterSettings() {
           <p className="hint">{UNSUPPORTED_MESSAGE}</p>
         ) : (
           <>
-            <p>{printerSummary(state)}</p>
+            <p>{printerSummary(state, fixedSize)}</p>
             {state.status === 'disconnected' && state.connectOnPrint && (
               <p className="hint">
                 {state.printerKnown
@@ -164,6 +173,24 @@ function PrinterSettings() {
             </div>
           </>
         )}
+        <label>
+          Etikettengröße
+          <select
+            value={fixedSize ? sizeKey(fixedSize) : 'auto'}
+            onChange={(e) => {
+              const size = LABEL_SIZE_OPTIONS.find((o) => sizeKey(o) === e.target.value) ?? null;
+              saveLabelSize(size);
+              setFixedSize(loadLabelSize());
+            }}
+          >
+            <option value="auto">Automatisch (wie vom Drucker gemeldet)</option>
+            {LABEL_SIZE_OPTIONS.map((o) => (
+              <option key={sizeKey(o)} value={sizeKey(o)}>
+                {o.lengthMm} × {o.widthMm} mm
+              </option>
+            ))}
+          </select>
+        </label>
         <form className="row" onSubmit={saveDensityForm}>
           <label>
             Druckdichte (1–9)

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { renderApp, seededRepository } from '../test/renderApp';
 import { drawer2, meat } from '../test/fixtures';
 import { loadDensity } from '../printer/density';
+import { loadLabelSize } from '../printer/labelSize';
 import { fakePrinter } from '../test/fakePrinter';
 import { PrinterUserError } from '../printer/printerMessages';
 import type { PrinterState } from '../printer/printerService';
@@ -135,9 +136,17 @@ test('stores the print density', async () => {
   expect(loadDensity()).toBe(6);
 });
 
-test('no longer asks for a label size', async () => {
-  await openPrinterSettings();
-  expect(screen.queryByLabelText('Breite (mm)')).toBeNull();
+test('lets the label size be fixed when the printer reports the wrong roll', async () => {
+  const { section } = await openPrinterSettings({ status: 'ready', model: 'T50M Pro', media: { lengthMm: 50, widthMm: 30 } });
+  expect(within(section).getByText('Verbunden: T50M Pro · Etikett 50 × 30 mm')).toBeInTheDocument();
+  const size = within(section).getByLabelText('Etikettengröße');
+  expect(size).toHaveValue('auto');
+  await userEvent.selectOptions(size, '40x30');
+  expect(loadLabelSize()).toEqual({ lengthMm: 40, widthMm: 30 });
+  expect(within(section).getByText('Verbunden: T50M Pro · Etikett 40 × 30 mm (fest eingestellt)')).toBeInTheDocument();
+  await userEvent.selectOptions(size, 'auto');
+  expect(loadLabelSize()).toBeNull();
+  expect(within(section).getByText('Verbunden: T50M Pro · Etikett 50 × 30 mm')).toBeInTheDocument();
 });
 
 test('explains Bluetooth printing on the phone', async () => {
