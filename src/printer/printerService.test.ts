@@ -1,4 +1,4 @@
-import { canPrint, createPrinterService, type PrinterState } from './printerService';
+import { canPrint, createPrinterService, isAndroid, type PrinterState } from './printerService';
 import { createFakeHid } from '../test/fakeHid';
 import { makeItem } from '../test/fixtures';
 
@@ -23,6 +23,30 @@ afterEach(() => {
 
 test('is unsupported without WebHID and Web Bluetooth', () => {
   expect(createPrinterService({}).getState()).toEqual({ status: 'unsupported' });
+});
+
+test('uses Bluetooth on Android even when the browser also offers WebHID', () => {
+  const fake = createFakeHid();
+  const printer = createPrinterService({ hid: fake.hid, bluetooth: {} as Bluetooth, android: true });
+  expect(printer.getState()).toEqual({ status: 'disconnected', connectOnPrint: true, printerKnown: false });
+});
+
+test('uses USB on a PC that offers both WebHID and Web Bluetooth', () => {
+  const fake = createFakeHid();
+  const printer = createPrinterService({ hid: fake.hid, bluetooth: {} as Bluetooth, android: false });
+  expect(printer.getState()).toMatchObject({ connectOnPrint: false });
+});
+
+test('falls back to USB on Android without Web Bluetooth', () => {
+  const fake = createFakeHid();
+  const printer = createPrinterService({ hid: fake.hid, android: true });
+  expect(printer.getState()).toMatchObject({ connectOnPrint: false });
+});
+
+test('detects Android from the user agent', () => {
+  expect(isAndroid({ userAgent: 'Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 Chrome/157.0 Mobile Safari/537.36' })).toBe(true);
+  expect(isAndroid({ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/157.0 Safari/537.36' })).toBe(false);
+  expect(isAndroid({ userAgent: 'x', userAgentData: { platform: 'Android' } })).toBe(true);
 });
 
 describe('canPrint', () => {

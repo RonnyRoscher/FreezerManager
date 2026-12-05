@@ -63,12 +63,25 @@ function unsupportedPrinter(): Printer {
   };
 }
 
-/** USB where the browser has WebHID (PC), otherwise Bluetooth where it has Web Bluetooth (Android). */
+/** Android phones (Chrome 157+ also exposes WebHID there, but the label printer is reached by Bluetooth). */
+export function isAndroid(nav: { userAgent: string; userAgentData?: { platform?: string } }): boolean {
+  return nav.userAgentData?.platform === 'Android' || /Android/i.test(nav.userAgent);
+}
+
+/**
+ * Bluetooth on Android phones; elsewhere USB where the browser has WebHID (PC), otherwise
+ * Bluetooth where it has Web Bluetooth.
+ */
 export function createPrinterService(
-  apis: { hid?: HID; bluetooth?: Bluetooth } = typeof navigator !== 'undefined'
-    ? { hid: navigator.hid, bluetooth: navigator.bluetooth }
+  apis: { hid?: HID; bluetooth?: Bluetooth; android?: boolean } = typeof navigator !== 'undefined'
+    ? {
+        hid: navigator.hid,
+        bluetooth: navigator.bluetooth,
+        android: isAndroid(navigator as Navigator & { userAgentData?: { platform?: string } }),
+      }
     : {},
 ): Printer {
+  if (apis.android && apis.bluetooth) return createBluetoothPrinter();
   if (apis.hid) return createUsbPrinter(apis.hid);
   if (apis.bluetooth) return createBluetoothPrinter();
   return unsupportedPrinter();
