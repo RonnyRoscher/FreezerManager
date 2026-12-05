@@ -647,3 +647,8 @@ a.button {
   margin-top: 1.5rem;
   text-align: center;
 }
+
+/* Keeps an entry list scrolled into view clear of the bottom navigation on phones. */
+.tile-items {
+  scroll-margin-bottom: 5.5rem;
+}

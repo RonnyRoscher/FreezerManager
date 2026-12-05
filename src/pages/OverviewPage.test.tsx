@@ -185,3 +185,50 @@ describe('tile view', () => {
     expect(img.getAttribute('src')).toBe(PLACEHOLDER_SRC);
   });
 });
+
+describe('tile view navigation', () => {
+  const original = Element.prototype.scrollIntoView;
+  afterEach(() => {
+    Element.prototype.scrollIntoView = original;
+  });
+
+  const trout = (name: string, months: number): ItemInput => ({
+    name, details: null, quantity: null, category_id: meat.id, compartment_id: drawer2.id, frozen_at: monthsAgo(months),
+  });
+  const items = [trout('Bachforelle 8/26', 2), trout('Bachforelle 7/13', 7), peas];
+
+  async function openTroutGroup() {
+    await openOverview(items);
+    await screen.findByRole('region', { name: 'Fleisch' });
+    await userEvent.click(screen.getByRole('button', { name: 'Kacheln' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Fleisch/ }));
+    await userEvent.click(screen.getByRole('button', { name: /^Bachforelle/ }));
+  }
+
+  test('scrolls the opened list of entries into view', async () => {
+    const scrolled: Element[] = [];
+    Element.prototype.scrollIntoView = vi.fn(function (this: Element) {
+      scrolled.push(this);
+    });
+    await openTroutGroup();
+    expect(scrolled).toContain(screen.getByRole('group', { name: 'Bachforelle' }));
+  });
+
+  test('restores the open tiles and the scroll position when going back from an entry', async () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    await openTroutGroup();
+    Object.defineProperty(window, 'scrollY', { value: 640, configurable: true });
+    const scrollTo = vi.fn();
+    window.scrollTo = scrollTo as unknown as typeof window.scrollTo;
+    await userEvent.click(within(screen.getByRole('group', { name: 'Bachforelle' })).getAllByRole('link')[0]);
+    await screen.findByRole('heading', { name: 'Bachforelle 7/13' });
+    Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
+    await act(async () => {
+      window.history.back();
+      await new Promise((r) => setTimeout(r, 50));
+    });
+    expect(await screen.findByRole('group', { name: 'Bachforelle' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Fleisch/ })).toHaveAttribute('aria-expanded', 'true');
+    expect(scrollTo).toHaveBeenCalledWith(0, 640);
+  });
+});

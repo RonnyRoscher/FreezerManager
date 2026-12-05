@@ -1,4 +1,4 @@
-import { Fragment, useState, type SyntheticEvent } from 'react';
+import { Fragment, useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { formatDate } from '../domain/dates';
 import { buildTiles, type CategoryTile, type GroupTile } from '../domain/tiles';
 import type { ItemView } from '../domain/types';
@@ -40,14 +40,52 @@ function GroupButton({ category, group, open, onToggle }: { category: string; gr
 }
 
 /** Category tiles that open into group tiles, which open into the list of their entries. */
+const OPEN_KEY = 'fm.tilesOpen';
+type OpenTiles = { category: string | null; group: string | null };
+
+/** The open tiles survive a visit to an entry (per tab), so going back shows them again. */
+function loadOpen(): OpenTiles {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(OPEN_KEY) ?? 'null') as Partial<OpenTiles> | null;
+    return { category: saved?.category ?? null, group: saved?.group ?? null };
+  } catch {
+    return { category: null, group: null };
+  }
+}
+
 export function TileOverview({ items, today }: { items: ItemView[]; today: string }) {
   const tiles = buildTiles(items, today);
-  const [openCategory, setOpenCategory] = useState<string | null>(null);
-  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const [open, setOpen] = useState<OpenTiles>(loadOpen);
+  const openCategory = open.category;
+  const openGroup = open.group;
+  const listRef = useRef<HTMLDivElement>(null);
+  const scrollToList = useRef(false);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(OPEN_KEY, JSON.stringify(open));
+    } catch {
+      // storage unavailable: the tiles just start closed next time
+    }
+  }, [open]);
+
+  useEffect(() => {
+    if (scrollToList.current && listRef.current) {
+      scrollToList.current = false;
+      listRef.current.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+    }
+  });
 
   function toggleCategory(id: string) {
-    setOpenCategory((current) => (current === id ? null : id));
-    setOpenGroup(null);
+    setOpen((current) => ({ category: current.category === id ? null : id, group: null }));
+  }
+
+  function toggleGroup(key: string) {
+    setOpen((current) => {
+      const opening = current.group !== key;
+      scrollToList.current = opening;
+      return { ...current, group: opening ? key : null };
+    });
   }
 
   return (
@@ -67,12 +105,12 @@ export function TileOverview({ items, today }: { items: ItemView[]; today: strin
                       category={tile.category.name}
                       group={g}
                       open={g === group}
-                      onToggle={() => setOpenGroup((current) => (current === g.key ? null : g.key))}
+                      onToggle={() => toggleGroup(g.key)}
                     />
                   ))}
                 </div>
                 {group && (
-                  <div className="item-list" role="group" aria-label={group.name}>
+                  <div className="item-list tile-items" role="group" aria-label={group.name} ref={listRef}>
                     {group.items.map((item) => (
                       <ItemRow key={item.id} item={item} today={today} />
                     ))}

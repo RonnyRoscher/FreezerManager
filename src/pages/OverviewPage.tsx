@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useNavigationType } from 'react-router-dom';
 import { ItemRow } from '../components/ItemRow';
 import { TileOverview } from '../components/TileOverview';
 import { useRepository } from '../data/RepositoryContext';
@@ -9,6 +10,7 @@ import { LOAD_FAILED } from '../lib/messages';
 
 type Mode = 'category' | 'age' | 'tiles';
 const MODE_KEY = 'fm.overviewMode';
+const SCROLL_KEY = 'fm.overviewScroll';
 
 function loadMode(): Mode {
   const saved = localStorage.getItem(MODE_KEY);
@@ -24,6 +26,33 @@ export function OverviewPage() {
   const [freezerId, setFreezerId] = useState('');
   const [query, setQuery] = useState('');
   const today = todayIso();
+  const navigationType = useNavigationType();
+  const restoreScroll = useRef(navigationType === 'POP');
+
+  // Remember where the list was scrolled to when leaving, e.g. to open an entry.
+  useEffect(
+    () => () => {
+      try {
+        sessionStorage.setItem(SCROLL_KEY, String(window.scrollY));
+      } catch {
+        // storage unavailable
+      }
+    },
+    [],
+  );
+
+  // Coming back (browser or device back button): scroll to where it was once the items are shown.
+  useLayoutEffect(() => {
+    if (!restoreScroll.current || items === null) return;
+    restoreScroll.current = false;
+    let saved = NaN;
+    try {
+      saved = Number(sessionStorage.getItem(SCROLL_KEY));
+    } catch {
+      // storage unavailable
+    }
+    if (saved > 0) window.scrollTo(0, saved);
+  }, [items]);
 
   const load = useCallback(async () => {
     try {
