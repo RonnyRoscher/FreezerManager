@@ -3,3 +3,4 @@ dist
 .env.local
 .superpowers
 *.tsbuildinfo
+__pycache__/
