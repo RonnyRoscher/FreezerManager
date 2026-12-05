@@ -17,10 +17,11 @@ export function createDemoRepository() {
     { id: 'demo-k1', name: 'Fleisch', max_months: 6 },
     { id: 'demo-k2', name: 'Gemüse', max_months: 12 },
     { id: 'demo-k3', name: 'Brot & Backwaren', max_months: 3 },
+    { id: 'demo-k4', name: 'Fisch', max_months: 4 },
   ];
   const item = (n: number, name: string, category_id: string, compartment_id: string, monthsAgo: number, quantity: string | null) => ({
-    id: `00000000-0000-4000-8000-00000000000${n}`,
-    short_code: ['K7F3', 'M2QX', 'B9TR', 'H4WZ'][n - 1],
+    id: `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`,
+    short_code: ['K7F3', 'M2QX', 'B9TR', 'H4WZ', 'F5TA', 'F6TB', 'S8RN', 'P3HL'][n - 1],
     name,
     details: null,
     quantity,
@@ -47,6 +48,10 @@ export function createDemoRepository() {
       item(2, 'Gulasch', 'demo-k1', 'demo-c1', 7, '2 Portionen'),
       item(3, 'Erbsen', 'demo-k2', 'demo-c3', 1, '750 g'),
       item(4, 'Brötchen', 'demo-k3', 'demo-c3', 2, '6 Stück'),
+      item(5, 'Bachforelle 8/26', 'demo-k4', 'demo-c1', 2, '2 Stück'),
+      item(6, 'Bachforelle 7/13', 'demo-k4', 'demo-c1', 5, '1 Stück'),
+      item(7, 'Stör 11/26', 'demo-k4', 'demo-c2', 1, '400 g'),
+      item(8, 'Pute 06/26 Halsfleisch', 'demo-k1', 'demo-c2', 3, '600 g'),
     ],
     session: { email: 'demo@example.de' },
   });

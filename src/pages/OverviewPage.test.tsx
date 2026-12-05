@@ -1,8 +1,9 @@
-import { act, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderApp, seededRepository } from '../test/renderApp';
 import { drawer2, kitchen, meat, top, veg } from '../test/fixtures';
-import { addMonths, todayIso } from '../domain/dates';
+import { addMonths, formatDate, todayIso } from '../domain/dates';
+import { PLACEHOLDER_SRC } from '../tiles/placeholder';
 import type { ItemInput } from '../domain/types';
 
 const monthsAgo = (n: number) => addMonths(todayIso(), -n);
@@ -105,4 +106,82 @@ test('reloads when the app becomes visible again (missed live events)', async ()
     document.dispatchEvent(new Event('visibilitychange'));
   });
   expect(await screen.findByText('Erbsen')).toBeInTheDocument();
+});
+
+describe('tile view', () => {
+  const fish = (name: string, months: number): ItemInput => ({
+    name, details: null, quantity: null, category_id: meat.id, compartment_id: drawer2.id, frozen_at: monthsAgo(months),
+  });
+  const tileItems = [fish('Bachforelle 8/26', 2), fish('Bachforelle 7/13', 7), fish('Stör 11/26', 1), peas];
+
+  async function openTiles(items = tileItems) {
+    await openOverview(items);
+    await screen.findByRole('region', { name: 'Fleisch' });
+    await userEvent.click(screen.getByRole('button', { name: 'Kacheln' }));
+  }
+
+  const categoryTile = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name}`) });
+
+  test('shows a tile per category with count and overdue marker, and remembers the view', async () => {
+    await openTiles();
+    const meatTile = categoryTile('Fleisch');
+    expect(within(meatTile).getByText('3')).toBeInTheDocument();
+    expect(within(meatTile).getByText('● 1 überfällig')).toBeInTheDocument();
+    expect(meatTile).toHaveAttribute('aria-expanded', 'false');
+    expect(localStorage.getItem('fm.overviewMode')).toBe('tiles');
+  });
+
+  test('opens a category into group tiles named without numbers', async () => {
+    await openTiles();
+    await userEvent.click(categoryTile('Fleisch'));
+    expect(categoryTile('Fleisch')).toHaveAttribute('aria-expanded', 'true');
+    const region = screen.getByRole('region', { name: 'Fleisch' });
+    const trout = within(region).getByRole('button', { name: /^Bachforelle/ });
+    expect(within(trout).getByText('2')).toBeInTheDocument();
+    expect(within(trout).getByText(`ältestes: ${formatDate(monthsAgo(7))}`)).toHaveClass('status-overdue');
+    expect(within(region).getAllByRole('button').map((b) => b.querySelector('.tile-name')!.textContent)).toEqual([
+      'Bachforelle',
+      'Stör',
+    ]);
+  });
+
+  test('keeps only one category open', async () => {
+    await openTiles();
+    await userEvent.click(categoryTile('Fleisch'));
+    await userEvent.click(categoryTile('Gemüse'));
+    expect(categoryTile('Fleisch')).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('region', { name: 'Fleisch' })).toBeNull();
+    expect(screen.getByRole('region', { name: 'Gemüse' })).toBeInTheDocument();
+    await userEvent.click(categoryTile('Gemüse'));
+    expect(screen.queryByRole('region', { name: 'Gemüse' })).toBeNull();
+  });
+
+  test('opens a group into the list of its entries, oldest first', async () => {
+    await openTiles();
+    await userEvent.click(categoryTile('Fleisch'));
+    const trout = screen.getByRole('button', { name: /^Bachforelle/ });
+    await userEvent.click(trout);
+    expect(trout).toHaveAttribute('aria-expanded', 'true');
+    const list = screen.getByRole('group', { name: 'Bachforelle' });
+    expect(within(list).getAllByRole('link').map((a) => a.querySelector('.item-name')!.textContent)).toEqual([
+      'Bachforelle 7/13',
+      'Bachforelle 8/26',
+    ]);
+    await userEvent.click(trout);
+    expect(screen.queryByRole('group', { name: 'Bachforelle' })).toBeNull();
+  });
+
+  test('applies the search to the tiles', async () => {
+    await openTiles();
+    await userEvent.type(screen.getByLabelText('Suche'), 'Erbsen');
+    expect(screen.queryByRole('button', { name: /^Fleisch/ })).toBeNull();
+    expect(categoryTile('Gemüse')).toBeInTheDocument();
+  });
+
+  test('shows the placeholder when a photo does not load', async () => {
+    await openTiles();
+    const img = categoryTile('Fleisch').querySelector('img')!;
+    fireEvent.error(img);
+    expect(img.getAttribute('src')).toBe(PLACEHOLDER_SRC);
+  });
 });

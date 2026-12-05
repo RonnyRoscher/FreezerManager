@@ -26,7 +26,17 @@ export default defineConfig({
         ],
       },
       // Only the app shell is cached; data always comes live from Supabase.
-      workbox: { globPatterns: ['**/*.{js,css,html,png,svg}'], runtimeCaching: [] },
+      // Tile photos are not precached (every update would download all of them); they are cached on first view.
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,png,svg}'],
+        runtimeCaching: [
+          {
+            urlPattern: /\/tiles\/.*\.webp$/,
+            handler: 'CacheFirst',
+            options: { cacheName: 'tile-images', expiration: { maxEntries: 200, maxAgeSeconds: 31536000 } },
+          },
+        ],
+      },
     }),
   ],
   test: {

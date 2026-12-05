@@ -1,16 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ItemRow } from '../components/ItemRow';
+import { TileOverview } from '../components/TileOverview';
 import { useRepository } from '../data/RepositoryContext';
 import { todayIso } from '../domain/dates';
 import { filterItems, groupByCategory, sortByAge } from '../domain/overview';
 import type { Freezer, ItemView } from '../domain/types';
 import { LOAD_FAILED } from '../lib/messages';
 
-type Mode = 'category' | 'age';
+type Mode = 'category' | 'age' | 'tiles';
 const MODE_KEY = 'fm.overviewMode';
 
 function loadMode(): Mode {
-  return localStorage.getItem(MODE_KEY) === 'age' ? 'age' : 'category';
+  const saved = localStorage.getItem(MODE_KEY);
+  return saved === 'age' || saved === 'tiles' ? saved : 'category';
 }
 
 export function OverviewPage() {
@@ -71,6 +73,9 @@ export function OverviewPage() {
           <button type="button" aria-pressed={mode === 'age'} onClick={() => chooseMode('age')}>
             nach Alter
           </button>
+          <button type="button" aria-pressed={mode === 'tiles'} onClick={() => chooseMode('tiles')}>
+            Kacheln
+          </button>
         </div>
         <label>
           Gerät
@@ -103,7 +108,9 @@ export function OverviewPage() {
         <p className="status">Keine Treffer.</p>
       )}
 
-      {mode === 'age' ? (
+      {mode === 'tiles' ? (
+        <TileOverview items={visible} today={today} />
+      ) : mode === 'age' ? (
         <div className="item-list">
           {sortByAge(visible).map((item) => (
             <ItemRow key={item.id} item={item} today={today} />
