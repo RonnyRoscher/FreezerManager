@@ -80,11 +80,13 @@
     },
     "fisch/bachforelle": {
       "file": "File:Salmo trutta fario.jpg",
-      "title": "Bachforelle"
+      "title": "Bachforelle",
+      "crop": "left"
     },
     "fisch/bachsaibling": {
       "file": "File:Salvelinus fontinalis (coaster brook trout) 1.jpg",
-      "title": "Bachsaibling"
+      "title": "Bachsaibling",
+      "crop": "right"
     },
     "fisch/döbel": {
       "file": "File:Squalius cephalus I.jpg",
@@ -92,7 +94,8 @@
     },
     "fisch/flussbarsch": {
       "file": "File:Perca fluviatilis 2008 G1.jpg",
-      "title": "Flussbarsch"
+      "title": "Flussbarsch",
+      "crop": "left"
     },
     "fisch/roher rogen": {
       "file": "File:Roe Ameiurus nebulosus.jpg",
@@ -100,11 +103,13 @@
     },
     "fisch/spk-karpfen": {
       "file": "File:Cyprinus carpio 2021 G2.jpg",
-      "title": "SpK-Karpfen"
+      "title": "SpK-Karpfen",
+      "crop": "left"
     },
     "fisch/stör": {
       "file": "File:Acipenser oxyrhynchus.jpg",
-      "title": "Stör"
+      "title": "Stör",
+      "crop": "left"
     },
     "fonds/fisch-fond": {
       "file": "File:Gefilte fish - step 16.JPG",

@@ -3,6 +3,7 @@
 Usage: python3 -I fetch_tiles.py selection.json REPO_ROOT
 
 selection.json: {"categories": {key: {"file": "File:…", "title": "Fisch"}}, "groups": {...}}
+Optional "crop": "left" | "right" keeps that edge of a wide photo (e.g. the head of a fish).
 Keys as in src/tiles/tileImages.ts. Writes public/tiles/*.webp and src/tiles/credits.json.
 """
 import html
@@ -69,13 +70,15 @@ def download(url):
             time.sleep(int(e.headers.get('retry-after') or 20) + 3)
 
 
-def tile(raw):
+def tile(raw, crop='center'):
+    """4:3 tile. Wide photos are cut at both sides unless `crop` keeps the left or right edge."""
     img = Image.open(io.BytesIO(raw)).convert('RGB')
     w, h = img.size
     target = SIZE[0] / SIZE[1]
     if w / h > target:
         nw = round(h * target)
-        img = img.crop(((w - nw) // 2, 0, (w - nw) // 2 + nw, h))
+        left = {'left': 0, 'right': w - nw}.get(crop, (w - nw) // 2)
+        img = img.crop((left, 0, left + nw, h))
     else:
         nh = round(w / target)
         img = img.crop((0, (h - nh) // 2, w, (h - nh) // 2 + nh))
@@ -107,7 +110,7 @@ def main(selection_path, root):
             if os.path.exists(target) and not os.environ.get('REFETCH'):
                 data = open(target, 'rb').read()  # resume: keep tiles made by an earlier run
             else:
-                data = tile(download(meta['thumburl']))
+                data = tile(download(meta['thumburl']), entry.get('crop', 'center'))
                 open(target, 'wb').write(data)
                 time.sleep(1)
             license_short = 'Public domain' if license_name.lower() in ('public domain', 'pd') else license_name
