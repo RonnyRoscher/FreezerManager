@@ -59,18 +59,22 @@ const NAV_SPACE = 88;
 const GAP = 8;
 
 /**
- * Scrolls so the open group tile and its list of entries are visible, the tile above the list.
- * A list longer than the screen starts right below the tile at the top of the screen.
+ * Scrolls so an open tile and what it opened (group tiles, list of entries) are visible, the
+ * tile above them. Content longer than the screen starts right below the tile at the top.
  */
-function revealGroup(list: HTMLElement, behavior: ScrollBehavior) {
-  const tile = list.parentElement?.querySelector('.tile[aria-expanded="true"]');
+function reveal(tile: Element | null | undefined, content: HTMLElement, behavior: ScrollBehavior) {
   if (!tile) return;
   const top = tile.getBoundingClientRect().top;
-  const bottom = list.getBoundingClientRect().bottom;
+  const bottom = content.getBoundingClientRect().bottom;
   const room = window.innerHeight - NAV_SPACE;
   if (top >= 0 && bottom <= room) return;
   const delta = bottom - top + GAP <= room ? bottom - room : top - GAP;
   window.scrollBy({ top: delta, behavior });
+}
+
+/** The open group tile above a list of entries. */
+function groupTileOf(list: HTMLElement) {
+  return list.parentElement?.querySelector('.tile[aria-expanded="true"]');
 }
 
 export function TileOverview({ items, today }: { items: ItemView[]; today: string }) {
@@ -80,6 +84,8 @@ export function TileOverview({ items, today }: { items: ItemView[]; today: strin
   const openGroup = open.group;
   const listRef = useRef<HTMLDivElement>(null);
   const scrollToList = useRef(false);
+  const groupsRef = useRef<HTMLElement>(null);
+  const scrollToGroups = useRef(false);
   // Back from an entry: make sure the open group is in view again once it is shown.
   const revealOnReturn = useRef(useNavigationType() === 'POP' && open.group !== null);
 
@@ -92,20 +98,29 @@ export function TileOverview({ items, today }: { items: ItemView[]; today: strin
   }, [open]);
 
   useEffect(() => {
+    const groups = groupsRef.current;
+    if (scrollToGroups.current && groups) {
+      scrollToGroups.current = false;
+      reveal(groups.previousElementSibling, groups, 'smooth');
+    }
     const list = listRef.current;
     if (!list) return;
     if (scrollToList.current) {
       scrollToList.current = false;
-      revealGroup(list, 'smooth');
+      reveal(groupTileOf(list), list, 'smooth');
     } else if (revealOnReturn.current) {
       revealOnReturn.current = false;
       // After the overview has restored the previous scroll position.
-      requestAnimationFrame(() => revealGroup(list, 'auto'));
+      requestAnimationFrame(() => reveal(groupTileOf(list), list, 'auto'));
     }
   });
 
   function toggleCategory(id: string) {
-    setOpen((current) => ({ category: current.category === id ? null : id, group: null }));
+    setOpen((current) => {
+      const opening = current.category !== id;
+      scrollToGroups.current = opening;
+      return { category: opening ? id : null, group: null };
+    });
   }
 
   function toggleGroup(key: string) {
@@ -125,7 +140,7 @@ export function TileOverview({ items, today }: { items: ItemView[]; today: strin
           <Fragment key={tile.category.id}>
             <CategoryButton tile={tile} open={open} onToggle={() => toggleCategory(tile.category.id)} />
             {open && (
-              <section className="tile-groups" aria-label={tile.category.name}>
+              <section className="tile-groups" aria-label={tile.category.name} ref={groupsRef}>
                 <div className="tile-grid">
                   {tile.groups.map((g) => (
                     <GroupButton

@@ -235,6 +235,50 @@ describe('tile view navigation', () => {
     expect(scrollBy).not.toHaveBeenCalled();
   });
 
+  function layoutCategory(tileTop: number, groupsBottom: number) {
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      if (this.matches('.tile[aria-expanded="true"]') && !this.closest('.tile-groups')) return { top: tileTop, bottom: tileTop + 200 } as DOMRect;
+      if (this.matches('.tile-groups')) return { top: tileTop + 210, bottom: groupsBottom } as DOMRect;
+      return { top: 0, bottom: 0 } as DOMRect;
+    });
+    Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
+    const scrollBy = vi.fn();
+    window.scrollBy = scrollBy as unknown as typeof window.scrollBy;
+    return scrollBy;
+  }
+
+  async function openMeatCategory() {
+    await openOverview(items);
+    await screen.findByRole('region', { name: 'Fleisch' });
+    await userEvent.click(screen.getByRole('button', { name: 'Kacheln' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Fleisch/ }));
+  }
+
+  test('scrolls the group tiles of an opened category into view below it', async () => {
+    const scrollBy = layoutCategory(400, 1100);
+    await openMeatCategory();
+    expect(scrollBy).toHaveBeenLastCalledWith({ top: 388, behavior: 'smooth' });
+  });
+
+  test('puts the category tile at the top when its group tiles are longer than the screen', async () => {
+    const scrollBy = layoutCategory(600, 2000);
+    await openMeatCategory();
+    expect(scrollBy).toHaveBeenLastCalledWith({ top: 592, behavior: 'smooth' });
+  });
+
+  test('does not scroll when the category and its group tiles are already visible', async () => {
+    const scrollBy = layoutCategory(50, 500);
+    await openMeatCategory();
+    expect(scrollBy).not.toHaveBeenCalled();
+  });
+
+  test('does not scroll when a category is closed', async () => {
+    await openMeatCategory();
+    const scrollBy = layoutCategory(600, 2000);
+    await userEvent.click(screen.getByRole('button', { name: /^Fleisch/ }));
+    expect(scrollBy).not.toHaveBeenCalled();
+  });
+
   test('brings the open group back into view after going back from an entry', async () => {
     await openTroutGroup();
     await userEvent.click(within(screen.getByRole('group', { name: 'Bachforelle' })).getAllByRole('link')[0]);
