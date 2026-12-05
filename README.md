@@ -6,7 +6,7 @@ Kleine Web-App (PWA) zur Verwaltung von Gefriergut:
   (Gerät › Fach) erfassen und ein **Label mit QR-Code** drucken.
 - **Entnehmen** (am Handy): QR-Code scannen – mit der App oder einfach der normalen
   Kamera-App – und „Entnehmen“ tippen. Kurz danach ist „Rückgängig“ möglich.
-- **Übersicht**: nach Kategorie oder Alter, filterbar nach Gerät, mit Suche. Einträge kurz vor
+- **Übersicht**: als Kacheln (Startansicht), nach Kategorie oder Alter, filterbar nach Gerät, mit Suche. Einträge kurz vor
   bzw. nach Ablauf der Haltbarkeit (je Kategorie einstellbar) sind gelb bzw. rot markiert.
 
 Die Daten liegen in [Supabase](https://supabase.com) (Postgres), daher sehen PC und Handy

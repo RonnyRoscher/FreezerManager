@@ -12,9 +12,15 @@ type Mode = 'category' | 'age' | 'tiles';
 const MODE_KEY = 'fm.overviewMode';
 const SCROLL_KEY = 'fm.overviewScroll';
 
+/** The tiles are the start view; another chosen view is kept only until the app is closed. */
 function loadMode(): Mode {
-  const saved = localStorage.getItem(MODE_KEY);
-  return saved === 'age' || saved === 'tiles' ? saved : 'category';
+  let saved: string | null = null;
+  try {
+    saved = sessionStorage.getItem(MODE_KEY);
+  } catch {
+    // storage unavailable: start with the tiles
+  }
+  return saved === 'age' || saved === 'category' ? saved : 'tiles';
 }
 
 export function OverviewPage() {
@@ -94,7 +100,11 @@ export function OverviewPage() {
 
   function chooseMode(next: Mode) {
     setMode(next);
-    localStorage.setItem(MODE_KEY, next);
+    try {
+      sessionStorage.setItem(MODE_KEY, next);
+    } catch {
+      // storage unavailable: the view is just not kept
+    }
   }
 
   return (

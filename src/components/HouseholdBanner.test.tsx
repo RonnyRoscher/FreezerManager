@@ -40,6 +40,7 @@ test('banner for a foreign household and way back', async () => {
     items: [makeItem({ name: 'Hackfleisch' })],
   });
   const spy = vi.spyOn(repo, 'setActiveHousehold');
+  sessionStorage.setItem('fm.overviewMode', 'category'); // entries shown by name
   renderApp('#/', repo);
   expect(await screen.findByText('Haushalt: Müller')).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Zurück zu meinem Haushalt' }));

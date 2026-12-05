@@ -21,7 +21,9 @@ const peas: ItemInput = {
   category_id: veg.id, compartment_id: top.id, frozen_at: monthsAgo(1),
 };
 
-async function openOverview(items: ItemInput[] = [mince, oldSteak, peas]) {
+/** Opens the overview in the list view by category, unless another start view is given. */
+async function openOverview(items: ItemInput[] = [mince, oldSteak, peas], mode: string | null = 'category') {
+  if (mode) sessionStorage.setItem('fm.overviewMode', mode);
   const repo = seededRepository();
   for (const item of items) await repo.createItem(item);
   renderApp('#/', repo);
@@ -31,7 +33,15 @@ async function openOverview(items: ItemInput[] = [mince, oldSteak, peas]) {
 
 const rowNames = () => screen.getAllByRole('link', { name: /vor / }).map((a) => a.querySelector('.item-name')!.textContent);
 
-test('groups by category by default, oldest first within a group', async () => {
+test('starts with the tiles when the app is opened, also after another view was used before', async () => {
+  localStorage.setItem('fm.overviewMode', 'age'); // left behind by an older version
+  await openOverview(undefined, null);
+  expect(await screen.findByRole('button', { name: /^Fleisch/ })).toHaveAttribute('aria-expanded', 'false');
+  expect(screen.getByRole('button', { name: 'Kacheln' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.queryByRole('region', { name: 'Fleisch' })).toBeNull();
+});
+
+test('groups by category, oldest first within a group', async () => {
   await openOverview();
   const meatGroup = await screen.findByRole('region', { name: 'Fleisch' });
   expect(within(meatGroup).getAllByRole('link').map((a) => a.querySelector('.item-name')!.textContent))
@@ -39,13 +49,13 @@ test('groups by category by default, oldest first within a group', async () => {
   expect(screen.getByRole('region', { name: 'Gemüse' })).toBeInTheDocument();
 });
 
-test('switches to a flat list sorted by age and remembers the choice', async () => {
+test('switches to a flat list sorted by age and keeps it while the app is open', async () => {
   await openOverview();
   await screen.findByRole('region', { name: 'Fleisch' });
   await userEvent.click(screen.getByRole('button', { name: 'nach Alter' }));
   expect(rowNames()).toEqual(['Steak', 'Hackfleisch', 'Erbsen']);
   expect(screen.queryByRole('region', { name: 'Fleisch' })).toBeNull();
-  expect(localStorage.getItem('fm.overviewMode')).toBe('age');
+  expect(sessionStorage.getItem('fm.overviewMode')).toBe('age');
 });
 
 test('shows quantity, location, age and expiry status per row', async () => {
@@ -99,6 +109,7 @@ test('reloads when the app becomes visible again (missed live events)', async ()
   const base = seededRepository();
   await base.createItem(mince);
   const repo = { ...base, subscribeItems: () => () => undefined };
+  sessionStorage.setItem('fm.overviewMode', 'category');
   renderApp('#/', repo);
   await screen.findByText('Hackfleisch');
   await base.createItem(peas);
@@ -128,7 +139,7 @@ describe('tile view', () => {
     expect(within(meatTile).getByText('3')).toBeInTheDocument();
     expect(within(meatTile).getByText('● 1 überfällig')).toBeInTheDocument();
     expect(meatTile).toHaveAttribute('aria-expanded', 'false');
-    expect(localStorage.getItem('fm.overviewMode')).toBe('tiles');
+    expect(sessionStorage.getItem('fm.overviewMode')).toBe('tiles');
   });
 
   test('opens a category into group tiles named without numbers', async () => {
