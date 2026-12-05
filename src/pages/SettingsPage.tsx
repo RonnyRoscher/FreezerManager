@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { useRepository } from '../data/RepositoryContext';
 import type { Category, FreezerWithCompartments } from '../domain/types';
 import { errorMessage, LOAD_FAILED } from '../lib/messages';
@@ -349,6 +350,9 @@ export function SettingsPage() {
       </section>
 
       <PrinterSettings />
+      <p className="credits-link">
+        <Link to="/bildnachweise">Bildnachweise</Link>
+      </p>
     </div>
   );
 }

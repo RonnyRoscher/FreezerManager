@@ -616,3 +616,32 @@ a.button {
   border-radius: 12px;
   background: #e9eff6;
 }
+
+.credit {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  margin-bottom: 0.75rem;
+}
+
+.credit img {
+  width: 96px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.credit h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+.credit p {
+  margin: 0.15rem 0;
+  overflow-wrap: anywhere;
+}
+
+.credits-link {
+  margin-top: 1.5rem;
+  text-align: center;
+}

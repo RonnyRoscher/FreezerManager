@@ -15,6 +15,7 @@ import { OverviewPage } from './pages/OverviewPage';
 import { ScanPage } from './pages/ScanPage';
 import { SetPasswordPage } from './pages/SetPasswordPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { CreditsPage } from './pages/CreditsPage';
 import { TakePage } from './pages/TakePage';
 
 function AdminRoute() {
@@ -54,6 +55,7 @@ export default function App({
                 <Route path="scan" element={<ScanPage />} />
                 <Route path="take/:id" element={<TakePage />} />
                 <Route path="settings" element={<SettingsPage />} />
+                <Route path="bildnachweise" element={<CreditsPage />} />
                 <Route path="admin" element={<AdminRoute />} />
                 <Route path="passwort" element={<SetPasswordPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />

@@ -170,3 +170,9 @@ test('tells that a remembered Bluetooth printer reconnects on the next print', a
   expect(within(section).getByText('Per Bluetooth. Der nächste Druck verbindet sich wieder mit dem Drucker.')).toBeInTheDocument();
   expect(within(section).queryByText(/beim ersten Druck/)).toBeNull();
 });
+
+test('links to the image credits', async () => {
+  await openSettings();
+  await userEvent.click(screen.getByRole('link', { name: 'Bildnachweise' }));
+  expect(await screen.findByRole('heading', { name: 'Bildnachweise' })).toBeInTheDocument();
+});
