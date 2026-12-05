@@ -1,0 +1,71 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {
+  PLACEHOLDER_SRC,
+  TILE_IMAGES,
+  allTileImages,
+  imageForCategory,
+  imageForGroup,
+  tileImageSrc,
+  type ImageTables,
+  type TileImage,
+} from './tileImages';
+
+const img = (file: string, title = file): TileImage => ({
+  file,
+  title,
+  author: 'A',
+  license: 'CC0',
+  licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+  sourceUrl: `https://commons.wikimedia.org/wiki/File:${file}`,
+});
+
+const tables: ImageTables = {
+  categories: { fisch: img('fisch.webp'), 'suppen & soßen': img('suppen.webp') },
+  groups: {
+    'fisch/bach forelle': img('fisch--bachforelle.webp'),
+    'geflügel/hühnchen': img('gefluegel--huehnchen.webp'),
+  },
+};
+
+test('uses the photo of the group itself', () => {
+  expect(imageForGroup('Fisch', 'Bach  Forelle', tables)?.file).toBe('fisch--bachforelle.webp');
+});
+
+test('falls back to a group of the same name in another category', () => {
+  expect(imageForGroup('Suppen & Soßen', 'Hühnchen', tables)?.file).toBe('gefluegel--huehnchen.webp');
+});
+
+test('falls back to the category photo, then to nothing', () => {
+  expect(imageForGroup('  FISCH ', 'Döbel', tables)?.file).toBe('fisch.webp');
+  expect(imageForGroup('Pilze', 'Waldpilze', tables)).toBeNull();
+  expect(imageForCategory('Pilze', tables)).toBeNull();
+});
+
+test('builds the photo URL or the placeholder', () => {
+  expect(tileImageSrc(null)).toBe(PLACEHOLDER_SRC);
+  expect(PLACEHOLDER_SRC.startsWith('data:image/svg+xml')).toBe(true);
+  expect(tileImageSrc(img('fisch.webp'))).toMatch(/tiles\/fisch\.webp$/);
+});
+
+test('lists each photo once, by title', () => {
+  const shared = img('pute.webp', 'Pute');
+  const list = allTileImages({ categories: { b: img('b.webp', 'Brot') }, groups: { 'x/a': shared, 'x/b': shared } });
+  expect(list.map((i) => i.title)).toEqual(['Brot', 'Pute']);
+});
+
+test('every registered photo exists and is credited with a free license', () => {
+  for (const image of allTileImages(TILE_IMAGES)) {
+    expect(fs.existsSync(path.resolve(__dirname, '../../public/tiles', image.file)), image.file).toBe(true);
+    for (const field of ['title', 'author', 'license', 'licenseUrl', 'sourceUrl'] as const) {
+      expect(image[field], `${image.file} ${field}`).toBeTruthy();
+    }
+    expect(image.license).toMatch(/^(Public domain|CC0( 1\.0)?|CC BY(-SA)? \d\.\d.*)$/);
+  }
+});
+
+test('finds same-name groups in categories whose name contains a slash', () => {
+  const t: ImageTables = { categories: {}, groups: { 'marmelade/gelees/johannes beere': img('gelee.webp') } };
+  expect(imageForGroup('Kompott', 'Johannes Beere', t)?.file).toBe('gelee.webp');
+  expect(imageForGroup('Marmelade/Gelees', 'Johannes Beere', t)?.file).toBe('gelee.webp');
+});
