@@ -12,6 +12,7 @@ import type {
   ProfileSummary,
   Removal,
 } from '../domain/types';
+import type { QuantityDefault } from '../domain/quantity';
 
 /** Each filled-in value once (trimmed), sorted for German. */
 export function distinctValues(values: (string | null | undefined)[]): string[] {
@@ -63,6 +64,8 @@ export interface Repository {
   listItemNames(): Promise<string[]>;
   /** Filled-in details of the items in stock and of withdrawn items, each once, sorted. */
   listItemDetails(): Promise<string[]>;
+  /** Per name: weight or volume and count unit of its newest entry (stock and withdrawn). */
+  listQuantityDefaults(): Promise<QuantityDefault[]>;
   createItem(input: ItemInput): Promise<Item>;
   updateItem(id: string, input: ItemInput): Promise<Item>;
   /** Returns the deleted item, or null if it no longer exists. */

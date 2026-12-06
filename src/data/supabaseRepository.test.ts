@@ -289,3 +289,49 @@ describe('suggestions', () => {
     await expect(repo.listItemNames()).rejects.toMatchObject({ code: '500' });
   });
 });
+
+describe('listQuantityDefaults', () => {
+  function fake(tables: Record<string, Record<string, unknown>[] | { code: string }>) {
+    return {
+      from: (table: string) => {
+        let range: [number, number] = [0, Infinity];
+        const builder: Record<string, unknown> = {
+          select: () => builder,
+          order: () => builder,
+          range: (from: number, to: number) => {
+            range = [from, to];
+            return builder;
+          },
+          then: (res: (v: unknown) => unknown) => {
+            const answer = tables[table];
+            const result = Array.isArray(answer)
+              ? { data: answer.slice(range[0], range[1] + 1), error: null }
+              : { data: null, error: { ...answer, message: 'failed', details: '', hint: '' } };
+            return Promise.resolve(result).then(res);
+          },
+        };
+        return builder;
+      },
+    } as unknown as SupabaseClient;
+  }
+  const row = (name: string, frozen_at: string, patch: Record<string, unknown>) => ({
+    name, frozen_at, weight_g: null, volume_ml: null, count_unit: null, ...patch,
+  });
+
+  test('combines stock and withdrawals', async () => {
+    const repo = createSupabaseRepository(
+      fake({
+        items: [row('Fischfond', '2026-01-01', { weight_g: 300 })],
+        removals: [row('Fischfond', '2026-02-01', { volume_ml: 500, count_unit: 'Glas' })],
+      }),
+    );
+    expect(await repo.listQuantityDefaults()).toEqual([{ name: 'fischfond', measure: 'volume', count_unit: 'Glas' }]);
+  });
+
+  test('without the log or its columns only the stock counts', async () => {
+    for (const code of ['PGRST205', '42P01', '42703', 'PGRST204']) {
+      const repo = createSupabaseRepository(fake({ items: [row('Erbsen', '2026-01-01', { weight_g: 750 })], removals: { code } }));
+      expect(await repo.listQuantityDefaults()).toEqual([{ name: 'erbsen', measure: 'weight', count_unit: null }]);
+    }
+  });
+});

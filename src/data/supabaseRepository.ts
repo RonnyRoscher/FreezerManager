@@ -1,6 +1,7 @@
 import type { PostgrestError, SupabaseClient } from '@supabase/supabase-js';
 import { appBaseUrl } from '../domain/qrUrl';
 import { normalizeShortCode } from '../domain/shortCode';
+import { quantityDefaults, type Quantity } from '../domain/quantity';
 import type { Category, Compartment, Freezer, HouseholdRef, Item, ItemView, Removal } from '../domain/types';
 import { createWithShortCode } from './createWithShortCode';
 import { DuplicateShortCodeError, InUseError, distinctValues, RemovalsUnavailableError, type Repository, type Session } from './repository';
@@ -60,6 +61,19 @@ export function createSupabaseRepository(client: SupabaseClient): Repository {
       const page = check({ data, error }) as Record<string, string | null>[];
       values.push(...page.map((r) => r[column]));
       if (page.length < PAGE) return values;
+    }
+  }
+
+  /** All rows of a table with the given columns, in pages; null for a missing log (table or column). */
+  async function allRows<T>(table: 'items' | 'removals', columns: string): Promise<T[] | null> {
+    const PAGE = 1000;
+    const rows: T[] = [];
+    for (let from = 0; ; from += PAGE) {
+      const { data, error } = await client.from(table).select(columns).order('id').range(from, from + PAGE - 1);
+      if (table === 'removals' && error && LOG_MISSING.includes(error.code)) return null;
+      const page = check({ data, error }) as T[];
+      rows.push(...page);
+      if (page.length < PAGE) return rows;
     }
   }
 
@@ -133,6 +147,12 @@ export function createSupabaseRepository(client: SupabaseClient): Repository {
           .maybeSingle(),
       );
       return row ? rowToItemView(row as ItemRow) : null;
+    },
+    async listQuantityDefaults() {
+      type Row = Quantity & { name: string; frozen_at: string };
+      const columns = 'name,frozen_at,weight_g,volume_ml,count,count_unit';
+      const [stock, withdrawn] = await Promise.all([allRows<Row>('items', columns), allRows<Row>('removals', columns)]);
+      return quantityDefaults([...(stock ?? []), ...(withdrawn ?? [])].map((r) => ({ ...r, at: r.frozen_at })));
     },
     async listItemDetails() {
       return suggestions('details');

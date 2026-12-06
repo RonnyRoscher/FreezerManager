@@ -4,6 +4,7 @@ import { useRepository } from '../data/RepositoryContext';
 import { distinctValues } from '../data/repository';
 import { todayIso } from '../domain/dates';
 import type { Category, FreezerWithCompartments, ItemInput } from '../domain/types';
+import { COUNT_UNITS, defaultFor, type CountUnit, type Measure, type QuantityDefault } from '../domain/quantity';
 import { loadFormPrefs, saveFormPrefs } from '../lib/formPrefs';
 import { PrinterHint } from '../components/PrinterHint';
 import { LOAD_FAILED, NOT_IN_STOCK, SAVE_FAILED } from '../lib/messages';
@@ -14,14 +15,25 @@ import { canPrint } from '../printer/printerService';
 type Fields = {
   name: string;
   details: string;
-  quantity: string;
+  amount: string;
+  measure: Measure;
+  count: string;
+  countUnit: CountUnit;
   categoryId: string;
   freezerId: string;
   compartmentId: string;
   frozenAt: string;
 };
 
-const emptyItemFields = { name: '', details: '', quantity: '' };
+const emptyItemFields = { name: '', details: '', amount: '', count: '' };
+const defaultQuantityFields = { measure: 'weight' as Measure, countUnit: 'Portion' as CountUnit };
+
+/** A whole number above 0, nothing (null) or not a number (NaN). */
+function wholeNumber(text: string): number | null {
+  const t = text.trim();
+  if (!t) return null;
+  return /^\d+$/.test(t) && Number(t) > 0 ? Number(t) : NaN;
+}
 
 const NOT_PRINTED = 'Gespeichert, aber nicht gedruckt: kein Drucker ausgewählt.';
 
@@ -33,14 +45,20 @@ function validate(f: Fields): string | null {
   if (!f.categoryId) return 'Bitte Kategorie wählen';
   if (!f.freezerId || !f.compartmentId) return 'Bitte Gerät und Fach wählen';
   if (!f.frozenAt) return 'Bitte Datum angeben';
+  if (Number.isNaN(wholeNumber(f.amount)) || Number.isNaN(wholeNumber(f.count))) return 'Bitte ganze Zahl angeben';
   return null;
 }
 
 function toInput(f: Fields): ItemInput {
+  const amount = wholeNumber(f.amount);
+  const count = wholeNumber(f.count);
   return {
     name: f.name.trim(),
     details: f.details.trim() || null,
-    quantity: f.quantity.trim() || null,
+    weight_g: f.measure === 'weight' ? amount : null,
+    volume_ml: f.measure === 'volume' ? amount : null,
+    count,
+    count_unit: count === null ? null : f.countUnit,
     category_id: f.categoryId,
     compartment_id: f.compartmentId,
     frozen_at: f.frozenAt,
@@ -70,6 +88,7 @@ export function ItemFormPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [names, setNames] = useState<string[]>([]);
   const [detailSuggestions, setDetailSuggestions] = useState<string[]>([]);
+  const [quantityDefaults, setQuantityDefaults] = useState<QuantityDefault[]>([]);
   const [fields, setFields] = useState<Fields | null>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -82,11 +101,13 @@ export function ItemFormPage() {
     let active = true;
     (async () => {
       try {
-        const [f, c, n, d, item] = await Promise.all([
+        const [f, c, n, d, q, item] = await Promise.all([
           repo.listFreezers(),
           repo.listCategories(),
           repo.listItemNames(),
           repo.listItemDetails(),
+          // Only a convenience: the form works without it.
+          repo.listQuantityDefaults().catch(() => []),
           id ? repo.getItem(id) : Promise.resolve(null),
         ]);
         if (!active) return;
@@ -94,6 +115,7 @@ export function ItemFormPage() {
         setCategories(c);
         setNames(n);
         setDetailSuggestions(d);
+        setQuantityDefaults(q);
         if (id && !item) {
           setError(NOT_IN_STOCK);
           return;
@@ -103,13 +125,16 @@ export function ItemFormPage() {
             ? {
                 name: item.name,
                 details: item.details ?? '',
-                quantity: item.quantity ?? '',
+                amount: String(item.weight_g ?? item.volume_ml ?? ''),
+                measure: item.volume_ml !== null ? 'volume' : 'weight',
+                count: String(item.count ?? ''),
+                countUnit: item.count_unit ?? 'Portion',
                 categoryId: item.category_id,
                 freezerId: item.freezer.id,
                 compartmentId: item.compartment_id,
                 frozenAt: item.frozen_at,
               }
-            : { ...emptyItemFields, ...initialSelection(f, c), frozenAt: todayIso() },
+            : { ...emptyItemFields, ...defaultQuantityFields, ...initialSelection(f, c), frozenAt: todayIso() },
         );
       } catch {
         if (active) setError(LOAD_FAILED);
@@ -130,6 +155,15 @@ export function ItemFormPage() {
   }
 
   const set = (patch: Partial<Fields>) => setFields({ ...fields, ...patch });
+  /** A new name takes over measure and unit of its newest earlier entry, if there is one. */
+  const setName = (name: string) => {
+    const known = defaultFor(quantityDefaults, name);
+    set({
+      name,
+      ...(known?.measure ? { measure: known.measure } : {}),
+      ...(known?.count_unit ? { countUnit: known.count_unit } : {}),
+    });
+  };
   const compartments = freezers.find((f) => f.id === fields.freezerId)?.compartments ?? [];
 
   async function save(print: boolean) {
@@ -214,7 +248,7 @@ export function ItemFormPage() {
             value={fields.name}
             list="name-suggestions"
             autoComplete="off"
-            onChange={(e) => set({ name: e.target.value })}
+            onChange={(e) => setName(e.target.value)}
           />
         </label>
         <datalist id="name-suggestions">
@@ -240,14 +274,59 @@ export function ItemFormPage() {
             </option>
           ))}
         </datalist>
-        <label>
-          Menge
-          <input
-            value={fields.quantity}
-            placeholder="z. B. 500 g, 2 Portionen"
-            onChange={(e) => set({ quantity: e.target.value })}
-          />
-        </label>
+        <fieldset className="quantity">
+          <div className="measure">
+            <label>
+              <input
+                type="radio"
+                name="measure"
+                checked={fields.measure === 'weight'}
+                onChange={() => set({ measure: 'weight' })}
+              />
+              Gewicht (g)
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="measure"
+                checked={fields.measure === 'volume'}
+                onChange={() => set({ measure: 'volume' })}
+              />
+              Volumen (ml)
+            </label>
+          </div>
+          <div className="row three-cols">
+            <label>
+              Menge
+              <input
+                value={fields.amount}
+                inputMode="numeric"
+                autoComplete="off"
+                placeholder={fields.measure === 'weight' ? 'g' : 'ml'}
+                onChange={(e) => set({ amount: e.target.value })}
+              />
+            </label>
+            <label>
+              Anzahl
+              <input
+                value={fields.count}
+                inputMode="numeric"
+                autoComplete="off"
+                onChange={(e) => set({ count: e.target.value })}
+              />
+            </label>
+            <label>
+              Einheit
+              <select value={fields.countUnit} onChange={(e) => set({ countUnit: e.target.value as CountUnit })}>
+                {COUNT_UNITS.map((u) => (
+                  <option key={u} value={u}>
+                    {u}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </fieldset>
         <label>
           Kategorie
           <select value={fields.categoryId} onChange={(e) => set({ categoryId: e.target.value })}>

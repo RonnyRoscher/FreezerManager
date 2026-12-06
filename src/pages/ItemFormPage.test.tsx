@@ -44,14 +44,14 @@ test('requires a name', async () => {
 test('saves, clears the item fields and keeps category and location for the next item', async () => {
   const repo = await openForm();
   await fillRequired();
-  await userEvent.type(screen.getByLabelText('Menge'), '500 g');
+  await userEvent.type(screen.getByLabelText('Menge'), '500');
   await userEvent.type(screen.getByLabelText('Details'), 'für Bolognese');
   await userEvent.click(screen.getByRole('button', { name: 'Speichern' }));
 
   await screen.findByText(/Gespeichert: Hackfleisch/);
   const [item] = await repo.listItems();
   expect(screen.getByText(`Gespeichert: Hackfleisch (${item.short_code})`)).toBeInTheDocument();
-  expect(item).toMatchObject({ name: 'Hackfleisch', quantity: '500 g', details: 'für Bolognese' });
+  expect(item).toMatchObject({ name: 'Hackfleisch', weight_g: 500, quantity: null, details: 'für Bolognese' });
   expect(screen.getByLabelText('Name')).toHaveValue('');
   expect(screen.getByLabelText('Menge')).toHaveValue('');
   expect(screen.getByLabelText('Kategorie')).toHaveValue(meat.id);
@@ -129,11 +129,11 @@ test('keeps all input when saving fails', async () => {
   const repo = { ...base, createItem: vi.fn(async () => Promise.reject(new Error('offline'))) };
   await openForm(repo);
   await fillRequired();
-  await userEvent.type(screen.getByLabelText('Menge'), '500 g');
+  await userEvent.type(screen.getByLabelText('Menge'), '500');
   await userEvent.click(screen.getByRole('button', { name: 'Speichern' }));
   expect(await screen.findByText('Speichern fehlgeschlagen. Bitte Verbindung prüfen.')).toBeInTheDocument();
   expect(screen.getByLabelText('Name')).toHaveValue('Hackfleisch');
-  expect(screen.getByLabelText('Menge')).toHaveValue('500 g');
+  expect(screen.getByLabelText('Menge')).toHaveValue('500');
   expect(screen.getByLabelText('Fach')).toHaveValue(drawer2.id);
 });
 
@@ -231,5 +231,109 @@ describe('printing over Bluetooth from the form', () => {
     ).toBeInTheDocument();
     expect(printer.print).not.toHaveBeenCalled();
     expect(await repo.listItems()).toHaveLength(1);
+  });
+});
+
+describe('quantity fields', () => {
+  const save = () => userEvent.click(screen.getByRole('button', { name: 'Speichern' }));
+
+  test('starts with weight and portion', async () => {
+    await openForm();
+    expect(screen.getByRole('radio', { name: 'Gewicht (g)' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Volumen (ml)' })).not.toBeChecked();
+    expect(screen.getByLabelText('Einheit')).toHaveValue('Portion');
+  });
+
+  test('saves weight, count and unit as numbers', async () => {
+    const repo = await openForm();
+    await fillRequired();
+    await userEvent.type(screen.getByLabelText('Menge'), '306');
+    await userEvent.type(screen.getByLabelText('Anzahl'), '1');
+    await save();
+    await screen.findByText(/Gespeichert:/);
+    expect((await repo.listItems())[0]).toMatchObject({ weight_g: 306, volume_ml: null, count: 1, count_unit: 'Portion' });
+  });
+
+  test('saves a volume when Volumen is chosen', async () => {
+    const repo = await openForm();
+    await fillRequired('Fischfond');
+    await userEvent.click(screen.getByRole('radio', { name: 'Volumen (ml)' }));
+    await userEvent.type(screen.getByLabelText('Menge'), '750');
+    await userEvent.type(screen.getByLabelText('Anzahl'), '2');
+    await userEvent.selectOptions(screen.getByLabelText('Einheit'), 'Glas');
+    await save();
+    await screen.findByText(/Gespeichert:/);
+    expect((await repo.listItems())[0]).toMatchObject({ weight_g: null, volume_ml: 750, count: 2, count_unit: 'Glas' });
+  });
+
+  test.each([['Menge', '12,5'], ['Menge', '0'], ['Anzahl', '0'], ['Anzahl', '1.5']])(
+    'rejects %s %s',
+    async (label, value) => {
+      const repo = await openForm();
+      await fillRequired();
+      await userEvent.type(screen.getByLabelText(label), value);
+      await save();
+      expect(await screen.findByText('Bitte ganze Zahl angeben')).toBeInTheDocument();
+      expect(await repo.listItems()).toHaveLength(0);
+    },
+  );
+
+  test('empty fields save nothing and a unit without count is dropped', async () => {
+    const repo = await openForm();
+    await fillRequired();
+    await userEvent.selectOptions(screen.getByLabelText('Einheit'), 'Dose');
+    await save();
+    await screen.findByText(/Gespeichert:/);
+    expect((await repo.listItems())[0]).toMatchObject({ weight_g: null, volume_ml: null, count: null, count_unit: null });
+  });
+
+  async function withFond(asRemoval: boolean) {
+    const repo = seededRepository();
+    const fond = await repo.createItem({
+      name: 'Fischfond', details: null, volume_ml: 500, count: 1, count_unit: 'Glas',
+      category_id: meat.id, compartment_id: drawer2.id, frozen_at: '2026-01-01',
+    });
+    if (asRemoval) await repo.removeItem(fond.id);
+    return repo;
+  }
+
+  test.each([false, true])('preselects volume and unit of an earlier entry (withdrawn: %s)', async (asRemoval) => {
+    await openForm(await withFond(asRemoval));
+    await userEvent.type(screen.getByLabelText('Name'), 'fischfond');
+    expect(screen.getByRole('radio', { name: 'Volumen (ml)' })).toBeChecked();
+    expect(screen.getByLabelText('Einheit')).toHaveValue('Glas');
+  });
+
+  test('an own choice after the preselection stays', async () => {
+    await openForm(await withFond(false));
+    await userEvent.type(screen.getByLabelText('Name'), 'Fischfond');
+    await userEvent.click(screen.getByRole('radio', { name: 'Gewicht (g)' }));
+    await userEvent.type(screen.getByLabelText('Details'), 'hell');
+    await userEvent.type(screen.getByLabelText('Menge'), '400');
+    expect(screen.getByRole('radio', { name: 'Gewicht (g)' })).toBeChecked();
+    expect(screen.getByLabelText('Einheit')).toHaveValue('Glas');
+  });
+
+  test('an unknown name keeps the current choice', async () => {
+    await openForm(await withFond(false));
+    await userEvent.click(screen.getByRole('radio', { name: 'Volumen (ml)' }));
+    await userEvent.selectOptions(screen.getByLabelText('Einheit'), 'Stück');
+    await userEvent.type(screen.getByLabelText('Name'), 'Erbsen');
+    expect(screen.getByRole('radio', { name: 'Volumen (ml)' })).toBeChecked();
+    expect(screen.getByLabelText('Einheit')).toHaveValue('Stück');
+  });
+
+  test('editing shows the stored volume and numbers', async () => {
+    const repo = await withFond(false);
+    const [item] = await repo.listItems();
+    renderApp(`#/item/${item.id}/edit`, repo);
+    await screen.findByDisplayValue('Fischfond');
+    expect(screen.getByRole('radio', { name: 'Volumen (ml)' })).toBeChecked();
+    expect(screen.getByLabelText('Menge')).toHaveValue('500');
+    expect(screen.getByLabelText('Anzahl')).toHaveValue('1');
+    expect(screen.getByLabelText('Einheit')).toHaveValue('Glas');
+    await userEvent.click(screen.getByRole('button', { name: 'Speichern' }));
+    await vi.waitFor(() => expect(window.location.hash).toBe(`#/item/${item.id}`));
+    expect(await repo.getItem(item.id)).toMatchObject({ volume_ml: 500, weight_g: null, count: 1 });
   });
 });

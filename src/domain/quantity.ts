@@ -41,3 +41,31 @@ export function formatQuantity(item: Quantity & { quantity?: string | null }, st
   if (parts.length > 0) return parts.join(' · ');
   return item.quantity?.trim() || null;
 }
+
+export type Measure = 'weight' | 'volume';
+/** What the freeze form preselects for a name it has seen before. */
+export type QuantityDefault = { name: string; measure: Measure | null; count_unit: CountUnit | null };
+/** An entry of the stock or the withdrawal log; `at` is its freezing date. */
+export type QuantityEntry = Quantity & { name: string; at: string };
+
+const nameKey = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase();
+
+/** Per name (ignoring case): weight or volume, and the count unit, of the newest entry that has them. */
+export function quantityDefaults(entries: QuantityEntry[]): QuantityDefault[] {
+  const byName = new Map<string, QuantityDefault>();
+  for (const entry of [...entries].sort((a, b) => b.at.localeCompare(a.at))) {
+    const key = nameKey(entry.name);
+    const current = byName.get(key) ?? { name: key, measure: null, count_unit: null };
+    if (current.measure === null) {
+      current.measure = entry.weight_g !== null ? 'weight' : entry.volume_ml !== null ? 'volume' : null;
+    }
+    if (current.count_unit === null) current.count_unit = entry.count_unit;
+    byName.set(key, current);
+  }
+  return [...byName.values()];
+}
+
+export function defaultFor(defaults: QuantityDefault[], name: string): QuantityDefault | undefined {
+  const key = nameKey(name);
+  return defaults.find((d) => d.name === key);
+}

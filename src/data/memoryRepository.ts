@@ -11,7 +11,7 @@ import type {
   Removal,
 } from '../domain/types';
 import { createWithShortCode } from './createWithShortCode';
-import { EMPTY_QUANTITY } from '../domain/quantity';
+import { EMPTY_QUANTITY, quantityDefaults } from '../domain/quantity';
 import { DuplicateShortCodeError, InUseError, distinctValues, type Repository, type Session } from './repository';
 
 export type MemorySeed = {
@@ -173,6 +173,20 @@ export function createMemoryRepository(seed: MemorySeed = {}): Repository {
     async listItemNames() {
       const b = bucket();
       return distinctValues([...b.items, ...b.removals].map((i) => i.name));
+    },
+    async listQuantityDefaults() {
+      const b = bucket();
+      return quantityDefaults([
+        ...b.items.map((i) => ({ ...i, at: i.frozen_at })),
+        ...b.removals.map((r) => ({
+          name: r.name,
+          at: r.frozen_at,
+          weight_g: r.weight_g ?? null,
+          volume_ml: r.volume_ml ?? null,
+          count: r.count ?? null,
+          count_unit: r.count_unit ?? null,
+        })),
+      ]);
     },
     async listItemDetails() {
       const b = bucket();

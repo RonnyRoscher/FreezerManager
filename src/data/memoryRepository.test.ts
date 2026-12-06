@@ -294,3 +294,12 @@ test('a withdrawal logs the numbers and undo brings them back', async () => {
   await repo.restoreItem(item);
   expect(await repo.getItem(item.id)).toMatchObject({ weight_g: 300, count: 2, count_unit: 'Stück' });
 });
+
+test('listQuantityDefaults includes stock and withdrawals, newest first', async () => {
+  const repo = setup();
+  const old = await repo.createItem({ ...input, name: 'Fischfond', weight_g: 300, frozen_at: '2026-01-01' });
+  await repo.createItem({ ...input, name: 'Fischfond', volume_ml: 500, count: 1, count_unit: 'Glas', frozen_at: '2026-02-01' });
+  await repo.removeItem(old.id); // withdrawn today, but frozen before the volume entry
+  const [fond] = await repo.listQuantityDefaults();
+  expect(fond).toEqual({ name: 'fischfond', measure: 'volume', count_unit: 'Glas' });
+});
