@@ -67,6 +67,10 @@
     "sonstiges": {
       "file": "File:Congelatore.JPG",
       "title": "Sonstiges"
+    },
+    "wein": {
+      "file": "File:Red and white wine in glass.jpg",
+      "title": "Wein"
     }
   },
   "groups": {
@@ -253,6 +257,66 @@
     "geflügel/putenrollbraten": {
       "own": "own/gefluegel--pute-rollbraten.jpg",
       "title": "Putenrollbraten"
+    },
+    "wein/rotwein": {
+      "file": "File:Glass of Red Wine with a bottle of Red Wine - Evan Swigart.jpg",
+      "title": "Rotwein"
+    },
+    "wein/weißwein": {
+      "file": "File:Glass of White Wine shot with a bottle of white wine - Evan Swigart.jpg",
+      "title": "Weißwein"
+    },
+    "wein/roséwein": {
+      "file": "File:Glass of rosé wine Margate Kent England.jpg",
+      "title": "Roséwein"
+    },
+    "marmelade/gelees/gelbe pflaumen marmelade": {
+      "file": "File:Confitures (3785438443).jpg",
+      "title": "Gelbe Pflaumen Marmelade"
+    },
+    "marmelade/gelees/blaue pflaumen marmelade": {
+      "file": "File:Plum jam, powidla, gotowanie powidel.jpg",
+      "title": "Blaue Pflaumen Marmelade"
+    },
+    "marmelade/gelees/heidelbeermarmelade": {
+      "file": "File:Blueberry Jam (862679726).jpg",
+      "title": "Heidelbeermarmelade"
+    },
+    "marmelade/gelees/rote johannisbeere marmelade": {
+      "file": "File:Redcurrant jelly (2699068744).jpg",
+      "title": "Rote Johannisbeere Marmelade"
+    },
+    "marmelade/gelees/schwarze johannisbeere marmelade": {
+      "file": "File:Hartley's blackcurrant jam.jpg",
+      "title": "Schwarze Johannisbeere Marmelade"
+    },
+    "marmelade/gelees/brombeere marmelade": {
+      "file": "File:Making blackberry jam - 1.jpg",
+      "title": "Brombeere Marmelade"
+    },
+    "marmelade/gelees/holunderblüten gelee": {
+      "file": "File:Elderflowers in the rain - geograph.org.uk - 822827.jpg",
+      "title": "Holunderblüten Gelee"
+    },
+    "kompott/pflaumenkompott": {
+      "file": "File:Stewed pureed plums (9690627048).jpg",
+      "title": "Pflaumenkompott"
+    },
+    "kompott/stachelbeerkompott": {
+      "file": "File:Gooseberries.jpg",
+      "title": "Stachelbeerkompott"
+    },
+    "kompott/apfelmus": {
+      "file": "File:Applesauce.jpg",
+      "title": "Apfelmus"
+    },
+    "kompott/heidelbeerkompott": {
+      "file": "File:Wild blueberry sauce.jpg",
+      "title": "Heidelbeerkompott"
+    },
+    "gewürze/eingekochte chillis": {
+      "file": "File:-2019-10-29 Pickled Cayenne pepper (Capsicum annuum), Cromer (3).JPG",
+      "title": "Eingekochte Chillis"
     }
   }
 }

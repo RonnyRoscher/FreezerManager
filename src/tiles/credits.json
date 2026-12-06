@@ -140,6 +140,15 @@
       "title": "Suppen & Soßen",
       "own": true,
       "version": "d782ba5d"
+    },
+    "wein": {
+      "file": "wein.webp",
+      "title": "Wein",
+      "author": "André Karwath",
+      "license": "CC BY-SA 2.5",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Red_and_white_wine_in_glass.jpg",
+      "version": "983f2fb8"
     }
   },
   "groups": {
@@ -332,6 +341,15 @@
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Red_chili_peppers_drying_on_a_footbridge.jpg",
       "version": "21f89fc5"
     },
+    "gewürze/eingekochte chillis": {
+      "file": "gewuerze--eingekochte-chillis.webp",
+      "title": "Eingekochte Chillis",
+      "author": "Kolforn (Kolforn) I'd appreciate if you could mail me (Kolforn@gmail.com) if you want to use this picture out of the Wikimedia project scope. This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license. You are free: to share – to copy, distribute and transmit the work to remix – to adapt the work Under the following conditions: attribution – You must give appropriate credit, provide a link to the license, and indicate if changes were made. You may do so in any reasonable manner, but not in any way that suggests the licensor endorses you or your use. share alike – If you remix, transform, or build upon the material, you must distribute your contributions under the same or compatible license as the original.https://creativecommons.org/licenses/by-sa/4.0CC BY-SA 4.0 Creative Commons Attribution-Share Alike 4.0 truetrue",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:-2019-10-29_Pickled_Cayenne_pepper_(Capsicum_annuum),_Cromer_(3).JPG",
+      "version": "77af0430"
+    },
     "gewürze/pfeffer": {
       "file": "gewuerze--pfeffer.webp",
       "title": "Pfeffer",
@@ -386,6 +404,15 @@
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Runny_hunny.jpg",
       "version": "80665a56"
     },
+    "kompott/apfelmus": {
+      "file": "kompott--apfelmus.webp",
+      "title": "Apfelmus",
+      "author": "David Benbennick",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Applesauce.jpg",
+      "version": "f72ef2fd"
+    },
     "kompott/brombeere": {
       "file": "kompott--brombeere.webp",
       "title": "Brombeere",
@@ -403,6 +430,15 @@
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dish_of_blueberries.jpg",
       "version": "ac83f5b6"
+    },
+    "kompott/heidelbeerkompott": {
+      "file": "kompott--heidelbeerkompott.webp",
+      "title": "Heidelbeerkompott",
+      "author": "Scott Veg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Wild_blueberry_sauce.jpg",
+      "version": "4eb91d10"
     },
     "kompott/johannes beere": {
       "file": "kompott--johannes-beere.webp",
@@ -422,9 +458,27 @@
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:LaetitiaPortugal.JPG",
       "version": "5f010012"
     },
+    "kompott/pflaumenkompott": {
+      "file": "kompott--pflaumenkompott.webp",
+      "title": "Pflaumenkompott",
+      "author": "James Petts from London, England",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Stewed_pureed_plums_(9690627048).jpg",
+      "version": "45c23cdf"
+    },
     "kompott/stachelbeere": {
       "file": "kompott--stachelbeere.webp",
       "title": "Stachelbeere",
+      "author": "neurovelho",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gooseberries.jpg",
+      "version": "0f56db91"
+    },
+    "kompott/stachelbeerkompott": {
+      "file": "kompott--stachelbeerkompott.webp",
+      "title": "Stachelbeerkompott",
       "author": "neurovelho",
       "license": "CC BY-SA 3.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
@@ -476,6 +530,42 @@
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rosmarinus_officinalis_(1).jpg",
       "version": "6fe1ca86"
     },
+    "marmelade/gelees/blaue pflaumen marmelade": {
+      "file": "marmelade-gelees--blaue-pflaumen-marmelade.webp",
+      "title": "Blaue Pflaumen Marmelade",
+      "author": "MOs810",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Plum_jam,_powidla,_gotowanie_powidel.jpg",
+      "version": "c5e07f7d"
+    },
+    "marmelade/gelees/brombeere marmelade": {
+      "file": "marmelade-gelees--brombeere-marmelade.webp",
+      "title": "Brombeere Marmelade",
+      "author": "Emőke Dénes",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Making_blackberry_jam_-_1.jpg",
+      "version": "794ba461"
+    },
+    "marmelade/gelees/gelbe pflaumen marmelade": {
+      "file": "marmelade-gelees--gelbe-pflaumen-marmelade.webp",
+      "title": "Gelbe Pflaumen Marmelade",
+      "author": "Consulat de la Boirie",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Confitures_(3785438443).jpg",
+      "version": "709e0493"
+    },
+    "marmelade/gelees/heidelbeermarmelade": {
+      "file": "marmelade-gelees--heidelbeermarmelade.webp",
+      "title": "Heidelbeermarmelade",
+      "author": "Ryan Snyder",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Blueberry_Jam_(862679726).jpg",
+      "version": "72d2bd58"
+    },
     "marmelade/gelees/holunder": {
       "file": "marmelade-gelees--holunder.webp",
       "title": "Holunder",
@@ -485,6 +575,15 @@
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Elderberry_(Sambucus_canadensis)_(6222073617).jpg",
       "version": "738c1690"
     },
+    "marmelade/gelees/holunderblüten gelee": {
+      "file": "marmelade-gelees--holunderblueten-gelee.webp",
+      "title": "Holunderblüten Gelee",
+      "author": "ceridwen",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Elderflowers_in_the_rain_-_geograph.org.uk_-_822827.jpg",
+      "version": "66fff605"
+    },
     "marmelade/gelees/johannes beere": {
       "file": "marmelade-gelees--johannes-beere.webp",
       "title": "Johannes Beere",
@@ -493,6 +592,24 @@
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Redcurrant_jelly_(2699068744).jpg",
       "version": "76c0b30b"
+    },
+    "marmelade/gelees/rote johannisbeere marmelade": {
+      "file": "marmelade-gelees--rote-johannisbeere-marmelade.webp",
+      "title": "Rote Johannisbeere Marmelade",
+      "author": "Amanda Slater from Coventry, West Midlands, UK",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Redcurrant_jelly_(2699068744).jpg",
+      "version": "76c0b30b"
+    },
+    "marmelade/gelees/schwarze johannisbeere marmelade": {
+      "file": "marmelade-gelees--schwarze-johannisbeere-marmelade.webp",
+      "title": "Schwarze Johannisbeere Marmelade",
+      "author": "Mx. Granger",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hartley%27s_blackcurrant_jam.jpg",
+      "version": "80d58e14"
     },
     "obst/heidelbeeren": {
       "file": "obst--heidelbeeren.webp",
@@ -529,6 +646,33 @@
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chicken_Noodle_Soup_US.jpg",
       "version": "2dd5bb9e"
+    },
+    "wein/roséwein": {
+      "file": "wein--ros-wein.webp",
+      "title": "Roséwein",
+      "author": "Acabashi",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Glass_of_ros%C3%A9_wine_Margate_Kent_England.jpg",
+      "version": "84e5e4dc"
+    },
+    "wein/rotwein": {
+      "file": "wein--rotwein.webp",
+      "title": "Rotwein",
+      "author": "Evan Swigart from Chicago, USA",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Glass_of_Red_Wine_with_a_bottle_of_Red_Wine_-_Evan_Swigart.jpg",
+      "version": "183c080e"
+    },
+    "wein/weißwein": {
+      "file": "wein--weisswein.webp",
+      "title": "Weißwein",
+      "author": "Evan Swigart from Chicago, USA",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Glass_of_White_Wine_shot_with_a_bottle_of_white_wine_-_Evan_Swigart.jpg",
+      "version": "e43073fe"
     }
   }
 }
