@@ -11,7 +11,7 @@ import type {
   Removal,
 } from '../domain/types';
 import { createWithShortCode } from './createWithShortCode';
-import { DuplicateShortCodeError, InUseError, distinctDetails, type Repository, type Session } from './repository';
+import { DuplicateShortCodeError, InUseError, distinctValues, type Repository, type Session } from './repository';
 
 export type MemorySeed = {
   freezers?: Freezer[];
@@ -171,10 +171,11 @@ export function createMemoryRepository(seed: MemorySeed = {}): Repository {
     },
     async listItemNames() {
       const b = bucket();
-      return [...new Set(b.items.map((i) => i.name))].sort((x, y) => x.localeCompare(y, 'de'));
+      return distinctValues([...b.items, ...b.removals].map((i) => i.name));
     },
     async listItemDetails() {
-      return distinctDetails(bucket().items.map((i) => i.details));
+      const b = bucket();
+      return distinctValues([...b.items, ...b.removals].map((i) => i.details));
     },
     async createItem(input) {
       const b = bucket();
@@ -206,13 +207,14 @@ export function createMemoryRepository(seed: MemorySeed = {}): Repository {
       const existing = b.items.find((i) => i.id === id);
       if (!existing) return null;
       b.items = b.items.filter((i) => i.id !== id);
-      // Like the database trigger in 0003: every deleted item is logged as a withdrawal.
+      // Like the database trigger (0003, details since 0004): every deleted item is logged as a withdrawal.
       b.removals = [
         ...b.removals,
         {
           id: crypto.randomUUID(),
           item_id: existing.id,
           name: existing.name,
+          details: existing.details,
           category_id: existing.category_id,
           category_name: b.categories.find((c) => c.id === existing.category_id)?.name ?? '',
           quantity: existing.quantity,

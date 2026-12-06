@@ -268,3 +268,20 @@ test('listItemDetails lists each filled-in detail once, sorted', async () => {
   await repo.createItem({ ...input, details: 'Bio' });
   expect(await repo.listItemDetails()).toEqual(['Bio', 'vom Metzger']);
 });
+
+test('suggestions include the names and details of withdrawn items', async () => {
+  const repo = setup();
+  const kept = await repo.createItem({ ...input, name: 'Erbsen', details: 'Bio' });
+  const taken = await repo.createItem({ ...input, name: 'Zucchini', details: 'aus dem Garten' });
+  await repo.removeItem(taken.id);
+  expect(await repo.listItemNames()).toEqual(['Erbsen', 'Zucchini']);
+  expect(await repo.listItemDetails()).toEqual(['aus dem Garten', 'Bio']);
+  expect(kept.name).toBe('Erbsen');
+});
+
+test('a withdrawal logs the details of the item', async () => {
+  const repo = setup();
+  const item = await repo.createItem({ ...input, details: 'vom Metzger' });
+  await repo.removeItem(item.id);
+  expect((await repo.listRemovals())[0].details).toBe('vom Metzger');
+});

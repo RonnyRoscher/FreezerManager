@@ -3,7 +3,7 @@ import { appBaseUrl } from '../domain/qrUrl';
 import { normalizeShortCode } from '../domain/shortCode';
 import type { Category, Compartment, Freezer, HouseholdRef, Item, ItemView, Removal } from '../domain/types';
 import { createWithShortCode } from './createWithShortCode';
-import { DuplicateShortCodeError, InUseError, distinctDetails, RemovalsUnavailableError, type Repository, type Session } from './repository';
+import { DuplicateShortCodeError, InUseError, distinctValues, RemovalsUnavailableError, type Repository, type Session } from './repository';
 
 const ITEM_SELECT = '*, category:categories(*), compartment:compartments(*, freezer:freezers(*))';
 
@@ -26,6 +26,9 @@ export function rowToItemView(row: ItemRow): ItemView {
 }
 
 /** Unwraps a Supabase response; `null` data is only possible for maybeSingle() calls. */
+/** Errors for a table or column that does not exist (yet). */
+const LOG_MISSING = ['PGRST205', '42P01', '42703', 'PGRST204'];
+
 function check<T>({ data, error }: { data: T | null; error: PostgrestError | null }): T {
   if (error) {
     if (error.code === '23505' && error.message.includes('short_code')) {
@@ -41,6 +44,31 @@ function toSession(session: { user: { email?: string } } | null): Session {
 }
 
 export function createSupabaseRepository(client: SupabaseClient): Repository {
+  /** All filled-in values of a column, in pages: a response holds at most 1000 rows. */
+  async function columnValues(table: 'items' | 'removals', column: 'name' | 'details') {
+    const PAGE = 1000;
+    const values: (string | null)[] = [];
+    for (let from = 0; ; from += PAGE) {
+      const { data, error } = await client
+        .from(table)
+        .select(column)
+        .not(column, 'is', null)
+        .order('id')
+        .range(from, from + PAGE - 1);
+      // Log table (0003) or its details column (0004) missing: suggest from the stock only.
+      if (table === 'removals' && error && LOG_MISSING.includes(error.code)) return [];
+      const page = check({ data, error }) as Record<string, string | null>[];
+      values.push(...page.map((r) => r[column]));
+      if (page.length < PAGE) return values;
+    }
+  }
+
+  /** Suggestions for the freeze form: values of items in stock and of withdrawn items. */
+  async function suggestions(column: 'name' | 'details') {
+    const [stock, withdrawn] = await Promise.all([columnValues('items', column), columnValues('removals', column)]);
+    return distinctValues([...stock, ...withdrawn]);
+  }
+
   async function countItems(column: 'category_id' | 'compartment_id', ids: string[]) {
     if (ids.length === 0) return 0;
     const { count, error } = await client
@@ -107,12 +135,10 @@ export function createSupabaseRepository(client: SupabaseClient): Repository {
       return row ? rowToItemView(row as ItemRow) : null;
     },
     async listItemDetails() {
-      const rows = check(await client.from('items').select('details').not('details', 'is', null)) as { details: string | null }[];
-      return distinctDetails(rows.map((r) => r.details));
+      return suggestions('details');
     },
     async listItemNames() {
-      const rows = check(await client.from('items').select('name')) as { name: string }[];
-      return [...new Set(rows.map((r) => r.name))].sort((a, b) => a.localeCompare(b, 'de'));
+      return suggestions('name');
     },
     async createItem(input) {
       return createWithShortCode(async (short_code) =>

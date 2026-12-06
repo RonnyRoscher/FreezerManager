@@ -98,6 +98,23 @@ test('suggests details from existing items', async () => {
   );
 });
 
+test('suggests names and details of withdrawn items, and a just-saved detail', async () => {
+  const repo = seededRepository();
+  const taken = await repo.createItem({
+    name: 'Zucchini', details: 'aus dem Garten', quantity: null, category_id: veg.id, compartment_id: top.id, frozen_at: '2026-01-01',
+  });
+  await repo.removeItem(taken.id);
+  await openForm(repo);
+  const values = (id: string) => [...document.getElementById(id)!.querySelectorAll('option')].map((o) => o.getAttribute('value'));
+  await waitFor(() => expect(values('name-suggestions')).toContain('Zucchini'));
+  expect(values('details-suggestions')).toEqual(['aus dem Garten']);
+  await fillRequired('Gulasch');
+  await userEvent.type(screen.getByLabelText('Details'), 'scharf');
+  await userEvent.click(screen.getByRole('button', { name: 'Speichern' }));
+  await screen.findByText(/Gespeichert: Gulasch/);
+  expect(values('details-suggestions')).toEqual(['aus dem Garten', 'scharf']);
+});
+
 test('"Speichern & Label drucken" prints the new item', async () => {
   const printer = fakePrinter();
   await openForm(seededRepository(), printer);

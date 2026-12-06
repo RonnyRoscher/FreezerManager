@@ -13,9 +13,9 @@ import type {
   Removal,
 } from '../domain/types';
 
-/** Each filled-in detail once (trimmed), sorted for German. */
-export function distinctDetails(details: (string | null)[]): string[] {
-  const filled = details.map((d) => d?.trim() ?? '').filter((d) => d !== '');
+/** Each filled-in value once (trimmed), sorted for German. */
+export function distinctValues(values: (string | null | undefined)[]): string[] {
+  const filled = values.map((v) => v?.trim() ?? '').filter((v) => v !== '');
   return [...new Set(filled)].sort((a, b) => a.localeCompare(b, 'de'));
 }
 
@@ -59,8 +59,9 @@ export interface Repository {
   listItems(): Promise<ItemView[]>;
   getItem(id: string): Promise<ItemView | null>;
   findItemByShortCode(code: string): Promise<ItemView | null>;
+  /** Names of the items in stock and of withdrawn items, each once, sorted. */
   listItemNames(): Promise<string[]>;
-  /** Filled-in details of the items in stock, each once, sorted. */
+  /** Filled-in details of the items in stock and of withdrawn items, each once, sorted. */
   listItemDetails(): Promise<string[]>;
   createItem(input: ItemInput): Promise<Item>;
   updateItem(id: string, input: ItemInput): Promise<Item>;

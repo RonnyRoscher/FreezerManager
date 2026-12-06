@@ -25,6 +25,8 @@ export type Removal = {
   id: string;
   item_id: string;
   name: string;
+  /** Missing before migration 0004. */
+  details?: string | null;
   category_id: string | null;
   category_name: string;
   quantity: string | null;

@@ -228,3 +228,60 @@ describe('listRemovals', () => {
     expect(error).toMatchObject({ code: '500' });
   });
 });
+
+describe('suggestions', () => {
+  type Rows = Record<string, unknown>[];
+  type Failure = { code: string };
+  /** Answers each table with its rows, or fails it with an error code. */
+  function fakeClient(tables: Record<string, Rows | Failure>) {
+    return {
+      from: (table: string) => {
+        let range: [number, number] = [0, Infinity];
+        const builder: Record<string, unknown> = {
+          select: () => builder,
+          not: () => builder,
+          order: () => builder,
+          range: (from: number, to: number) => {
+            range = [from, to];
+            return builder;
+          },
+          then: (res: (v: unknown) => unknown) => {
+            const answer = tables[table];
+            const result = Array.isArray(answer)
+              ? { data: answer.slice(range[0], range[1] + 1), error: null }
+              : { data: null, error: { ...answer, message: 'failed', details: '', hint: '' } };
+            return Promise.resolve(result).then(res);
+          },
+        };
+        return builder;
+      },
+    } as unknown as SupabaseClient;
+  }
+
+  test('names and details come from the stock and the withdrawal log', async () => {
+    const repo = createSupabaseRepository(
+      fakeClient({
+        items: [{ name: 'Erbsen', details: 'Bio' }],
+        removals: [
+          { name: 'Zucchini', details: 'aus dem Garten' },
+          { name: 'Erbsen', details: null },
+        ],
+      }),
+    );
+    expect(await repo.listItemNames()).toEqual(['Erbsen', 'Zucchini']);
+    expect(await repo.listItemDetails()).toEqual(['aus dem Garten', 'Bio']);
+  });
+
+  test('without the log (0003) or its details column (0004) only the stock counts', async () => {
+    for (const code of ['PGRST205', '42P01', '42703', 'PGRST204']) {
+      const repo = createSupabaseRepository(fakeClient({ items: [{ name: 'Erbsen', details: 'Bio' }], removals: { code } }));
+      expect(await repo.listItemNames()).toEqual(['Erbsen']);
+      expect(await repo.listItemDetails()).toEqual(['Bio']);
+    }
+  });
+
+  test('other errors are passed on', async () => {
+    const repo = createSupabaseRepository(fakeClient({ items: [], removals: { code: '500' } }));
+    await expect(repo.listItemNames()).rejects.toMatchObject({ code: '500' });
+  });
+});

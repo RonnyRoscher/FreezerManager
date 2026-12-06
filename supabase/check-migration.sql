@@ -46,3 +46,14 @@ select count(*)::int as entnahmen from public.removals;
 select tgname as trigger from pg_trigger
 where tgrelid = 'public.items'::regclass and tgname in ('items_log_removal', 'items_unlog_removal')
 order by tgname;
+
+-- ===========================================================================
+-- TEIL 4: Details im Entnahme-Protokoll (erst NACH 0004 ausführen)
+-- ===========================================================================
+
+-- 4a) Eine Zeile: details | text
+select column_name, data_type from information_schema.columns
+where table_schema = 'public' and table_name = 'removals' and column_name = 'details';
+
+-- 4b) Die letzten Entnahmen mit ihren Details (vor der Umstellung leer).
+select name, details, removed_at from public.removals order by removed_at desc limit 5;

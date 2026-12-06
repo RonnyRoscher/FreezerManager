@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
-import { createDb, addUser, asUser } from '../src/test/supabaseDb';
+import { createDb, addUser, asUser, applyMigration } from '../src/test/supabaseDb';
 
 type Db = Awaited<ReturnType<typeof createDb>>;
 
@@ -130,5 +130,32 @@ describe('0003 removals log', () => {
     await db.query('update profiles set household_id = null');
     await db.query('delete from households where id = $1', [household]);
     expect((await db.query('select * from removals')).rows).toHaveLength(0);
+  });
+});
+
+describe('0004 details in the removals log', () => {
+  it('deleting an item logs its details', async () => {
+    const { db, user, removals, takeItem } = await removalsDb();
+    await asUser(db, user, (tx) => tx.query("update items set details = 'aus dem Garten' where id = $1", [ITEM_ID]));
+    await takeItem();
+    expect((await removals())[0]).toMatchObject({ details: 'aus dem Garten' });
+  });
+
+  it('an item without details logs null', async () => {
+    const { removals, takeItem } = await removalsDb();
+    await takeItem();
+    expect((await removals())[0]).toMatchObject({ details: null });
+  });
+
+  it('keeps earlier removals, without details', async () => {
+    const db = await createDb({ migrations: ['0001', '0002', '0003'] });
+    const household = (await db.query<{ id: string }>("insert into households (name) values ('H') returning id")).rows[0].id;
+    await db.query(
+      `insert into removals (household_id, item_id, name, category_name, frozen_at)
+       values ($1, gen_random_uuid(), 'Erbsen', 'Gemüse', '2026-01-01')`,
+      [household],
+    );
+    await applyMigration(db, '0004');
+    expect((await db.query('select name, details from removals')).rows).toEqual([{ name: 'Erbsen', details: null }]);
   });
 });

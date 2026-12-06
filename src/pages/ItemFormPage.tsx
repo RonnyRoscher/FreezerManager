@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useRepository } from '../data/RepositoryContext';
+import { distinctValues } from '../data/repository';
 import { todayIso } from '../domain/dates';
 import type { Category, FreezerWithCompartments, ItemInput } from '../domain/types';
 import { loadFormPrefs, saveFormPrefs } from '../lib/formPrefs';
@@ -171,7 +172,8 @@ export function ItemFormPage() {
     if (!id) {
       setNotice(`Gespeichert: ${saved.name} (${saved.short_code})`);
       setFields((prev) => (prev ? { ...prev, ...emptyItemFields } : prev));
-      if (!names.includes(saved.name)) setNames([...names, saved.name].sort((a, b) => a.localeCompare(b, 'de')));
+      setNames(distinctValues([...names, saved.name]));
+      setDetailSuggestions(distinctValues([...detailSuggestions, saved.details]));
     }
     // The item is stored at this point; a print problem must not look like a failed save.
     if (print && (connectError || !connected)) {

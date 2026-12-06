@@ -24,10 +24,11 @@ Design und Plan: `docs/superpowers/specs/` und `docs/superpowers/plans/`.
 1. Unter [supabase.com](https://supabase.com) kostenlos ein Projekt anlegen, Region
    **EU (z. B. Frankfurt)** wählen.
 2. **SQL Editor** öffnen, nacheinander den Inhalt von `supabase/migrations/0001_init.sql`,
-   `supabase/migrations/0002_households.sql` und `supabase/migrations/0003_removals.sql`
-   einfügen und ausführen. Das legt Tabellen, Zugriffsregeln und Standardkategorien an.
-   `0002` legt außerdem den Haushalt „Unser Haushalt“ mit den Standardkategorien an, `0003`
-   das Entnahme-Protokoll für die Verbrauchsseite. Jede Migration wird nur einmal ausgeführt.
+   `supabase/migrations/0002_households.sql`, `supabase/migrations/0003_removals.sql` und
+   `supabase/migrations/0004_removals_details.sql` einfügen und ausführen. Das legt Tabellen,
+   Zugriffsregeln und Standardkategorien an. `0002` legt außerdem den Haushalt „Unser Haushalt“
+   mit den Standardkategorien an, `0003` das Entnahme-Protokoll für die Verbrauchsseite, `0004`
+   merkt sich darin auch die Details. Jede Migration wird nur einmal ausgeführt.
    (Bestehendes Projekt? Dann siehe „Umstellung auf Haushalte“ weiter unten.)
 3. **Authentication › Users › Add user**: eigenen Nutzer (E-Mail + Passwort) anlegen,
    „Auto Confirm User“ aktivieren. Anschließend im SQL Editor sich selbst in den Haushalt
@@ -154,6 +155,19 @@ nur die Seite „Verbrauch“ „Die Verbrauchsauswertung ist noch nicht eingeri
 2. `supabase/check-migration.sql` **Teil 3** ausführen: 3a zeigt `0` Entnahmen, 3b listet
    `items_log_removal` und `items_unlog_removal`.
 3. In der App einen Eintrag entnehmen: Teil 3a zeigt danach `1`. Nach „Rückgängig“ wieder `0`.
+
+## Details im Entnahme-Protokoll (einmalig)
+
+Gilt für ein Projekt, das schon `0003_removals.sql` kennt. `0004_removals_details.sql` ergänzt
+die Tabelle `removals` um die Spalte `details` und lässt den Trigger sie füllen. Damit schlägt
+das Formular „Einfrieren“ auch die Details bereits entnommener Einträge vor; Namen entnommener
+Einträge schlägt es schon ohne diese Umstellung vor. Entnahmen von vorher bleiben ohne Details.
+Die App funktioniert vorher und nachher.
+
+1. Im **SQL Editor** den Inhalt von `supabase/migrations/0004_removals_details.sql` einfügen
+   und ausführen. Nur einmal ausführen; ein zweiter Lauf schlägt fehl und ändert nichts.
+2. `supabase/check-migration.sql` **Teil 4** ausführen: Die Spalte `details` wird angezeigt.
+3. In der App einen Eintrag mit Details entnehmen: Teil 4b zeigt ihn mit seinen Details.
 
 ## Umstellung auf Haushalte (einmalig)
 
