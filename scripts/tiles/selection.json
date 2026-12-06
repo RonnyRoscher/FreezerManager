@@ -123,15 +123,15 @@
       "title": "Hühnchen"
     },
     "geflügel/pute hals": {
-      "file": "File:Ocellated turkey, peacock turkey.JPG",
+      "own": "own/gefluegel--pute-hals.jpg",
       "title": "Pute Hals"
     },
     "geflügel/pute halsfleisch": {
-      "file": "File:Ocellated turkey, peacock turkey.JPG",
+      "own": "own/gefluegel--pute-hals.jpg",
       "title": "Pute Halsfleisch"
     },
     "geflügel/pute schnitzel": {
-      "file": "File:Sliced turkey thigh.jpg",
+      "own": "own/gefluegel--pute-schnitzel.jpg",
       "title": "Pute Schnitzel"
     },
     "gemüse/bärlauch": {
@@ -245,6 +245,14 @@
     "suppen & soßen/hühnchen": {
       "file": "File:Chicken Noodle Soup US.jpg",
       "title": "Hühnchen"
+    },
+    "geflügel/pute rollbraten": {
+      "own": "own/gefluegel--pute-rollbraten.jpg",
+      "title": "Pute Rollbraten"
+    },
+    "geflügel/putenrollbraten": {
+      "own": "own/gefluegel--pute-rollbraten.jpg",
+      "title": "Putenrollbraten"
     }
   }
 }

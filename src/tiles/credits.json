@@ -251,29 +251,32 @@
     "geflügel/pute hals": {
       "file": "gefluegel--pute-hals.webp",
       "title": "Pute Hals",
-      "author": "Делфина",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ocellated_turkey,_peacock_turkey.JPG",
-      "version": "b685b559"
+      "own": true,
+      "version": "4409527d"
     },
     "geflügel/pute halsfleisch": {
       "file": "gefluegel--pute-halsfleisch.webp",
       "title": "Pute Halsfleisch",
-      "author": "Делфина",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ocellated_turkey,_peacock_turkey.JPG",
-      "version": "b685b559"
+      "own": true,
+      "version": "4409527d"
+    },
+    "geflügel/pute rollbraten": {
+      "file": "gefluegel--pute-rollbraten.webp",
+      "title": "Pute Rollbraten",
+      "own": true,
+      "version": "8ddc45aa"
     },
     "geflügel/pute schnitzel": {
       "file": "gefluegel--pute-schnitzel.webp",
       "title": "Pute Schnitzel",
-      "author": "Fumikas Sagisavas",
-      "license": "CC0",
-      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sliced_turkey_thigh.jpg",
-      "version": "6c75903b"
+      "own": true,
+      "version": "03d05718"
+    },
+    "geflügel/putenrollbraten": {
+      "file": "gefluegel--putenrollbraten.webp",
+      "title": "Putenrollbraten",
+      "own": true,
+      "version": "8ddc45aa"
     },
     "gemüse/bohnen": {
       "file": "gemuese--bohnen.webp",
