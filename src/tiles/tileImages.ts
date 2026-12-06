@@ -1,4 +1,5 @@
-import { groupName, normalizeKey } from '../domain/tiles';
+import { normalizeKey } from '../domain/tiles';
+import { containsAll, photoTokens, prepareText } from './nameMatch';
 import credits from './credits.json';
 import { PLACEHOLDER_SRC } from './placeholder';
 
@@ -37,24 +38,20 @@ export function imageForCategory(category: string, tables: ImageTables = TILE_IM
   return tables.categories[normalizeKey(category)] ?? null;
 }
 
-/** Photo of the group in its category, else of a group with the same name elsewhere. */
-function groupPhoto(categoryKey: string, groupKey: string, tables: ImageTables): TileImage | null {
-  const own = tables.groups[`${categoryKey}/${groupKey}`];
-  if (own) return own;
-  const sameName = Object.keys(tables.groups).find((key) => key.endsWith(`/${groupKey}`));
-  return sameName ? tables.groups[sameName] : null;
-}
-
-/** Keys from all words of a text down to its first word („rollbraten kg“, „rollbraten“). */
-function wordPrefixes(text: string): string[] {
-  const words = normalizeKey(groupName(text)).split(' ').filter(Boolean);
-  return words.map((_, i) => words.slice(0, words.length - i).join(' '));
+const tokenCache = new Map<string, string[]>();
+function tokensOf(name: string): string[] {
+  let tokens = tokenCache.get(name);
+  if (!tokens) tokenCache.set(name, (tokens = photoTokens(name)));
+  return tokens;
 }
 
 /**
- * Photo for a group tile, from the most specific match down:
- * name with details of its entries („Pute“ + „Rollbraten 2 kg“) → name → details alone →
- * category photo → none. Each looks in the own category first, then in the others.
+ * Photo for a group tile. A group photo fits when everything its name says occurs in the
+ * group's name, alone or together with the details of one of its entries, in any order,
+ * spelling or compound („Rote Johannesbeermarmelade“ → „rote johannisbeere marmelade“).
+ * The most specific fitting photo wins (most, then longest words), on a tie the one of the
+ * own category; without any,
+ * the category photo, else none.
  */
 export function imageForGroup(
   category: string,
@@ -63,19 +60,20 @@ export function imageForGroup(
   details: (string | null)[] = [],
 ): TileImage | null {
   const categoryKey = normalizeKey(category);
-  const groupKey = normalizeKey(group);
-  const filled = details.filter((d): d is string => Boolean(d?.trim()));
-  const longer = (key: string) => key.length > groupKey.length;
-  const keys = [
-    ...filled.flatMap((d) => wordPrefixes(`${group} ${d}`).filter(longer)),
-    groupKey,
-    ...filled.flatMap(wordPrefixes),
-  ];
-  for (const key of keys) {
-    const photo = groupPhoto(categoryKey, key, tables);
-    if (photo) return photo;
+  const texts = [group, ...details.filter((d): d is string => Boolean(d?.trim())).map((d) => `${group} ${d}`)].map(
+    prepareText,
+  );
+  let best: { photo: TileImage; score: number; own: boolean } | null = null;
+  for (const [key, photo] of Object.entries(tables.groups)) {
+    const slash = key.lastIndexOf('/');
+    const tokens = tokensOf(key.slice(slash + 1));
+    if (tokens.length === 0 || !texts.some((text) => containsAll(text, tokens))) continue;
+    const own = key.slice(0, slash) === categoryKey;
+    // More words fit, then longer words („Halsfleisch“ over „Hals“), then the own category.
+    const score = tokens.length * 1000 + tokens.join('').length;
+    if (!best || score > best.score || (score === best.score && own && !best.own)) best = { photo, score, own };
   }
-  return imageForCategory(category, tables);
+  return best?.photo ?? imageForCategory(category, tables);
 }
 
 /** Every photo once, sorted by title (for the credits page). */

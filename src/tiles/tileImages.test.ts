@@ -107,3 +107,50 @@ describe('details of the entries', () => {
     expect(imageForGroup('Geflügel', 'Reste', t, ['aus dem Garten'])?.file).toBe('gefluegel.webp');
   });
 });
+
+describe('spelling variants of names', () => {
+  const file = (category: string, name: string) => imageForGroup(category, name, TILE_IMAGES)?.file;
+  const redcurrant = 'marmelade-gelees--rote-johannisbeere-marmelade.webp';
+
+  test.each([
+    'Rote Johannesbeermarmelade',
+    'Rote Johannesbeer Marmelade',
+    'Rote Johannesbeere Marmelade',
+    'Rote Johannisbeere Marmelade',
+    'Rote Johannesbeere & Stacelbeere Marmelade & Gelee',
+  ])('%s → red currant jam', (name) => {
+    expect(file('Marmelade/Gelees', name)).toBe(redcurrant);
+  });
+
+  test('word order and a typo: Marmelade Gelde Pflaume', () => {
+    expect(file('Marmelade/Gelees', 'Marmelade Gelde Pflaume')).toBe('marmelade-gelees--gelbe-pflaumen-marmelade.webp');
+  });
+
+  test('compounds and their parts', () => {
+    expect(file('Marmelade/Gelees', 'Marmelade Heidelbeere')).toBe('marmelade-gelees--heidelbeermarmelade.webp');
+    expect(file('Kompott', 'Stachelbeere Kompott')).toBe('kompott--stachelbeerkompott.webp');
+    expect(file('Geflügel', 'Putenrollbraten')).toMatch(/rollbraten\.webp$/);
+    expect(file('Wein', 'Weißwein')).toBe('wein--weisswein.webp');
+  });
+
+  test('the most specific photo wins', () => {
+    expect(file('Kompott', 'Heidelbeeren')).toBe('kompott--heidelbeeren.webp');
+    expect(file('Kompott', 'Heidelbeerkompott')).toBe('kompott--heidelbeerkompott.webp');
+  });
+
+  test('short words are not found inside other words', () => {
+    // „rot“ is in „Brot“, but a whole other word: the category photo stays.
+    expect(file('Brot & Backwaren', 'Brot')).toBe('brot-backwaren.webp');
+    expect(file('Wein', 'Rotwein')).toBe('wein--rotwein.webp');
+    // „weiß“ and „wein“ must be two parts of the name, not the same one with a typo.
+    expect(file('Gemüse', 'Weißkohl')).toBe('gemuese.webp');
+  });
+});
+
+test('every group photo is found by its own name', () => {
+  for (const [key, photo] of Object.entries(TILE_IMAGES.groups)) {
+    const slash = key.lastIndexOf('/');
+    const found = imageForGroup(key.slice(0, slash), photo.title, TILE_IMAGES);
+    expect(found?.file, key).toBe(photo.file);
+  }
+});
