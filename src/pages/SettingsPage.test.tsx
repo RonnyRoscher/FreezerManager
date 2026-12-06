@@ -1,3 +1,4 @@
+import { EMPTY_QUANTITY } from '../domain/quantity';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderApp, seededRepository } from '../test/renderApp';
@@ -14,6 +15,7 @@ const item = (id: string) => ({
   name: 'Hackfleisch',
   details: null,
   quantity: null,
+  ...EMPTY_QUANTITY,
   category_id: meat.id,
   compartment_id: drawer2.id,
   frozen_at: '2026-10-01',

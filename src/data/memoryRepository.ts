@@ -11,6 +11,7 @@ import type {
   Removal,
 } from '../domain/types';
 import { createWithShortCode } from './createWithShortCode';
+import { EMPTY_QUANTITY } from '../domain/quantity';
 import { DuplicateShortCodeError, InUseError, distinctValues, type Repository, type Session } from './repository';
 
 export type MemorySeed = {
@@ -182,6 +183,8 @@ export function createMemoryRepository(seed: MemorySeed = {}): Repository {
       const item = await createWithShortCode(async (short_code) => {
         if (b.items.some((i) => i.short_code === short_code)) throw new DuplicateShortCodeError();
         const created: Item = {
+          ...EMPTY_QUANTITY,
+          quantity: null,
           ...input,
           id: crypto.randomUUID(),
           short_code,
@@ -215,6 +218,10 @@ export function createMemoryRepository(seed: MemorySeed = {}): Repository {
           item_id: existing.id,
           name: existing.name,
           details: existing.details,
+          weight_g: existing.weight_g,
+          volume_ml: existing.volume_ml,
+          count: existing.count,
+          count_unit: existing.count_unit,
           category_id: existing.category_id,
           category_name: b.categories.find((c) => c.id === existing.category_id)?.name ?? '',
           quantity: existing.quantity,

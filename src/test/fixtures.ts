@@ -1,3 +1,4 @@
+import { EMPTY_QUANTITY } from '../domain/quantity';
 import type { Category, Compartment, Freezer, ItemView } from '../domain/types';
 
 export const meat: Category = { id: 'cat-meat', name: 'Fleisch', max_months: 6 };
@@ -20,6 +21,7 @@ export function makeItem(partial: Partial<ItemView> = {}): ItemView {
     name: 'Hackfleisch',
     details: null,
     quantity: null,
+    ...EMPTY_QUANTITY,
     frozen_at: '2026-06-18',
     created_at: '2026-06-18T10:00:00Z',
     ...partial,

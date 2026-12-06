@@ -3,11 +3,17 @@ import { makeItem } from '../test/fixtures';
 
 describe('labelLines', () => {
   test('keeps quantity and details apart', () => {
-    const lines = labelLines(makeItem({ quantity: '500 g', details: 'mit Zwiebeln', frozen_at: '2026-10-03' }));
-    expect(lines.quantity).toBe('500 g');
+    const lines = labelLines(
+      makeItem({ weight_g: 500, count: 2, count_unit: 'Portion', details: 'mit Zwiebeln', frozen_at: '2026-10-03' }),
+    );
+    expect(lines.quantity).toBe('500 g · 2 Port.');
     expect(lines.details).toBe('mit Zwiebeln');
     expect(lines.location).toBe('Keller-Truhe › Schublade 2');
     expect(lines.date).toBe('03.10.2026');
+  });
+
+  test('prints the old text of entries without numbers', () => {
+    expect(labelLines(makeItem({ quantity: '350 g - kl. Glas' })).quantity).toBe('350 g - kl. Glas');
   });
 
   test('has no quantity or details lines when they are empty', () => {

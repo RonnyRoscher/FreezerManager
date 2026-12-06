@@ -3,6 +3,7 @@ import { useRepository } from '../data/RepositoryContext';
 import type { Item, ItemView } from '../domain/types';
 import { NOT_IN_STOCK, SAVE_FAILED } from '../lib/messages';
 import { locationText } from './ItemRow';
+import { formatQuantity } from '../domain/quantity';
 
 export const UNDO_MS = 8000;
 
@@ -96,7 +97,7 @@ export function TakeCard({ item, onDone, onRemoved, showSummary = true }: Props)
       {showSummary && (
         <div className="take-summary">
           <strong>{item.name}</strong>
-          {item.quantity && <span>{item.quantity}</span>}
+          {formatQuantity(item, 'long') && <span>{formatQuantity(item, 'long')}</span>}
           <span>{locationText(item)}</span>
           <span className="code">{item.short_code}</span>
         </div>

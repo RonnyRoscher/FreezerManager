@@ -1,5 +1,6 @@
 import { formatDate } from '../domain/dates';
 import type { ItemView } from '../domain/types';
+import { formatQuantity } from '../domain/quantity';
 
 /** Label size as the printer reports it: along the feed (length) and across the head (width). */
 export type LabelSizeMm = { lengthMm: number; widthMm: number };
@@ -10,7 +11,7 @@ const ELLIPSIS = '…';
 export function labelLines(item: ItemView) {
   return {
     name: item.name,
-    quantity: item.quantity || null,
+    quantity: formatQuantity(item, 'short'),
     details: item.details || null,
     date: formatDate(item.frozen_at),
     location: `${item.freezer.name} › ${item.compartment.name}`,

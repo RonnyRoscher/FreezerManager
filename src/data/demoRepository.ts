@@ -1,4 +1,5 @@
 import { addMonths, todayIso } from '../domain/dates';
+import { EMPTY_QUANTITY, type Quantity } from '../domain/quantity';
 import { createMemoryRepository } from './memoryRepository';
 
 /** In-memory data for trying the app without a Supabase project (lost on reload). */
@@ -19,12 +20,14 @@ export function createDemoRepository() {
     { id: 'demo-k3', name: 'Brot & Backwaren', max_months: 3 },
     { id: 'demo-k4', name: 'Fisch', max_months: 4 },
   ];
-  const item = (n: number, name: string, category_id: string, compartment_id: string, monthsAgo: number, quantity: string | null) => ({
+  const item = (n: number, name: string, category_id: string, compartment_id: string, monthsAgo: number, quantity: Partial<Quantity>) => ({
     id: `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`,
     short_code: ['K7F3', 'M2QX', 'B9TR', 'H4WZ', 'F5TA', 'F6TB', 'S8RN', 'P3HL'][n - 1],
     name,
     details: null,
-    quantity,
+    quantity: null,
+    ...EMPTY_QUANTITY,
+    ...quantity,
     category_id,
     compartment_id,
     frozen_at: addMonths(today, -monthsAgo),
@@ -50,6 +53,14 @@ export function createDemoRepository() {
     ['Brötchen', 'demo-k3', 2, 25],
     ['Brötchen', 'demo-k3', 1, 5],
   ];
+  // Typical amount per kind of food, so the weight line of the consumption page shows something.
+  const DEMO_AMOUNTS: Record<string, Quantity> = {
+    Bachforelle: { weight_g: 260, volume_ml: null, count: 1, count_unit: 'Stück' },
+    Stör: { weight_g: 400, volume_ml: null, count: 1, count_unit: 'Portion' },
+    Hackfleisch: { weight_g: 500, volume_ml: null, count: 1, count_unit: 'Portion' },
+    Erbsen: { weight_g: 750, volume_ml: null, count: 1, count_unit: 'Portion' },
+    Brötchen: { weight_g: null, volume_ml: null, count: 4, count_unit: 'Stück' },
+  };
   const removals = history.map(([name, category_id, frozenMonthsAgo, removedDaysAgo], n) => ({
     id: `demo-r${n + 1}`,
     item_id: `00000000-0000-4000-9000-${String(n + 1).padStart(12, '0')}`,
@@ -57,6 +68,7 @@ export function createDemoRepository() {
     category_id,
     category_name: categories.find((c) => c.id === category_id)!.name,
     quantity: null,
+    ...(DEMO_AMOUNTS[name.split(' ')[0]] ?? EMPTY_QUANTITY),
     frozen_at: addMonths(today, -frozenMonthsAgo),
     removed_at: new Date(Date.now() - removedDaysAgo * 86_400_000).toISOString(),
   }));
@@ -74,14 +86,14 @@ export function createDemoRepository() {
     compartments,
     categories,
     items: [
-      item(1, 'Hackfleisch', 'demo-k1', 'demo-c2', 4, '500 g'),
-      item(2, 'Gulasch', 'demo-k1', 'demo-c1', 7, '2 Portionen'),
-      item(3, 'Erbsen', 'demo-k2', 'demo-c3', 1, '750 g'),
-      item(4, 'Brötchen', 'demo-k3', 'demo-c3', 2, '6 Stück'),
-      item(5, 'Bachforelle 8/26', 'demo-k4', 'demo-c1', 2, '2 Stück'),
-      item(6, 'Bachforelle 7/13', 'demo-k4', 'demo-c1', 5, '1 Stück'),
-      item(7, 'Stör 11/26', 'demo-k4', 'demo-c2', 1, '400 g'),
-      item(8, 'Pute 06/26 Halsfleisch', 'demo-k1', 'demo-c2', 3, '600 g'),
+      item(1, 'Hackfleisch', 'demo-k1', 'demo-c2', 4, { weight_g: 500, count: 1, count_unit: 'Portion' }),
+      item(2, 'Gulasch', 'demo-k1', 'demo-c1', 7, { weight_g: 800, count: 2, count_unit: 'Portion' }),
+      item(3, 'Erbsen', 'demo-k2', 'demo-c3', 1, { weight_g: 750, count: 1, count_unit: 'Portion' }),
+      item(4, 'Brötchen', 'demo-k3', 'demo-c3', 2, { count: 6, count_unit: 'Stück' }),
+      item(5, 'Bachforelle 8/26', 'demo-k4', 'demo-c1', 2, { weight_g: 520, count: 2, count_unit: 'Stück' }),
+      item(6, 'Bachforelle 7/13', 'demo-k4', 'demo-c1', 5, { weight_g: 240, count: 1, count_unit: 'Stück' }),
+      item(7, 'Stör 11/26', 'demo-k4', 'demo-c2', 1, { weight_g: 400, count: 1, count_unit: 'Portion' }),
+      item(8, 'Pute 06/26 Halsfleisch', 'demo-k1', 'demo-c2', 3, { weight_g: 600, count: 2, count_unit: 'Portion' }),
     ],
     removals,
     session: { email: 'demo@example.de' },

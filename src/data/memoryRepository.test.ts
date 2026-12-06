@@ -285,3 +285,12 @@ test('a withdrawal logs the details of the item', async () => {
   await repo.removeItem(item.id);
   expect((await repo.listRemovals())[0].details).toBe('vom Metzger');
 });
+
+test('a withdrawal logs the numbers and undo brings them back', async () => {
+  const repo = setup();
+  const item = await repo.createItem({ ...input, weight_g: 300, count: 2, count_unit: 'Stück' });
+  await repo.removeItem(item.id);
+  expect((await repo.listRemovals())[0]).toMatchObject({ weight_g: 300, volume_ml: null, count: 2, count_unit: 'Stück' });
+  await repo.restoreItem(item);
+  expect(await repo.getItem(item.id)).toMatchObject({ weight_g: 300, count: 2, count_unit: 'Stück' });
+});

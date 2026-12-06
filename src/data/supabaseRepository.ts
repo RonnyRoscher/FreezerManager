@@ -162,7 +162,7 @@ export function createSupabaseRepository(client: SupabaseClient): Repository {
       for (let from = 0; ; from += PAGE) {
         const { data, error } = await client
           .from('removals')
-          .select('id,item_id,name,category_id,category_name,quantity,frozen_at,removed_at')
+          .select('id,item_id,name,details,category_id,category_name,quantity,weight_g,volume_ml,count,count_unit,frozen_at,removed_at')
           .order('removed_at')
           .order('id')
           .range(from, from + PAGE - 1);

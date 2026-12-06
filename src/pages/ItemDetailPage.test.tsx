@@ -23,19 +23,29 @@ async function itemInRepo() {
 test('shows all fields of an item', async () => {
   const repo = seededRepository();
   const item = await repo.createItem({
-    name: 'Hackfleisch', details: 'für Bolognese', quantity: '500 g',
+    name: 'Hackfleisch', details: 'für Bolognese', weight_g: 500, count: 2, count_unit: 'Portion',
     category_id: meat.id, compartment_id: drawer2.id, frozen_at: '2026-01-15',
   });
   const printer = fakePrinter();
   renderApp(`#/item/${item.id}`, repo, printer);
   expect(await screen.findByRole('heading', { name: 'Hackfleisch' })).toBeInTheDocument();
-  for (const text of ['500 g', 'für Bolognese', 'Fleisch', 'Keller-Truhe › Schublade 2', '15.01.2026', '15.07.2026', item.short_code]) {
+  for (const text of ['500 g · 2 Portionen', 'für Bolognese', 'Fleisch', 'Keller-Truhe › Schublade 2', '15.01.2026', '15.07.2026', item.short_code]) {
     expect(screen.getByText(text)).toBeInTheDocument();
   }
   expect(screen.getByRole('link', { name: 'Bearbeiten' })).toHaveAttribute('href', `#/item/${item.id}/edit`);
   await userEvent.click(screen.getByRole('button', { name: 'Label drucken' }));
   expect(printer.print).toHaveBeenCalledWith(expect.objectContaining({ id: item.id }));
   expect(screen.getByRole('button', { name: 'Entnehmen' })).toBeInTheDocument();
+});
+
+test('shows the old quantity text of entries without numbers', async () => {
+  const repo = seededRepository();
+  const item = await repo.createItem({
+    name: 'Gelee', details: null, quantity: 'Glas 2 - 1 Portion',
+    category_id: meat.id, compartment_id: drawer2.id, frozen_at: '2026-01-15',
+  });
+  renderApp(`#/item/${item.id}`, repo, fakePrinter());
+  expect(await screen.findByText('Glas 2 - 1 Portion')).toBeInTheDocument();
 });
 
 test('reports unknown items', async () => {

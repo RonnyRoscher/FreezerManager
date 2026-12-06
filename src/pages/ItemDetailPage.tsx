@@ -12,6 +12,7 @@ import { printerErrorMessage } from '../printer/printerMessages';
 import { canPrint } from '../printer/printerService';
 import { usePrinter } from '../printer/PrinterContext';
 import { PAPER_FALLBACK_SIZE, printOnPaper } from '../print/printOnPaper';
+import { formatQuantity } from '../domain/quantity';
 
 export function ItemDetailPage() {
   const repo = useRepository();
@@ -43,15 +44,16 @@ export function ItemDetailPage() {
 
   const today = todayIso();
   const status = expiryStatus(item.frozen_at, item.category.max_months, today);
+  const quantity = formatQuantity(item, 'long');
 
   return (
     <>
       <h1>{item.name}</h1>
       <dl className={`card details status-${status}`}>
-        {item.quantity && (
+        {quantity && (
           <>
             <dt>Menge</dt>
-            <dd>{item.quantity}</dd>
+            <dd>{quantity}</dd>
           </>
         )}
         {item.details && (
