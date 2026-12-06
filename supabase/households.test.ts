@@ -542,7 +542,8 @@ describe('supabase/check-migration.sql', () => {
   const part1 = sql.slice(sql.indexOf('-- TEIL 1'), sql.indexOf('-- TEIL 2'));
   const part2 = sql.slice(sql.indexOf('-- TEIL 2'), sql.indexOf('-- TEIL 3'));
   const part3 = sql.slice(sql.indexOf('-- TEIL 3'), sql.indexOf('-- TEIL 4'));
-  const part4 = sql.slice(sql.indexOf('-- TEIL 4'));
+  const part4 = sql.slice(sql.indexOf('-- TEIL 4'), sql.indexOf('-- TEIL 5'));
+  const part5 = sql.slice(sql.indexOf('-- TEIL 5'));
   const run = async (db: Db, text: string) => {
     const results = await db.exec(text);
     return results.filter((r) => r.fields.length > 0).map((r) => r.rows as Record<string, unknown>[]);
@@ -587,5 +588,14 @@ describe('supabase/check-migration.sql', () => {
     const [column, latest] = await run(db, part4);
     expect(column).toEqual([{ column_name: 'details', data_type: 'text' }]);
     expect(latest).toEqual([]);
+  });
+
+  it('part 5 runs after 0005 and counts entries with and without numbers', async () => {
+    const { db } = await seededLegacyDb();
+    for (const m of ['0002', '0003', '0004', '0005'] as const) await applyMigration(db, m);
+    const [counts, latest] = await run(db, part5);
+    expect(counts.map((r) => r.wo)).toEqual(['eingelagert', 'entnommen']);
+    expect(latest.length).toBeGreaterThan(0);
+    expect(Object.keys(latest[0])).toEqual(['name', 'weight_g', 'volume_ml', 'count', 'count_unit', 'details', 'alt']);
   });
 });

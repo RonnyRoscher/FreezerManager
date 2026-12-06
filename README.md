@@ -24,11 +24,12 @@ Design und Plan: `docs/superpowers/specs/` und `docs/superpowers/plans/`.
 1. Unter [supabase.com](https://supabase.com) kostenlos ein Projekt anlegen, Region
    **EU (z. B. Frankfurt)** wählen.
 2. **SQL Editor** öffnen, nacheinander den Inhalt von `supabase/migrations/0001_init.sql`,
-   `supabase/migrations/0002_households.sql`, `supabase/migrations/0003_removals.sql` und
-   `supabase/migrations/0004_removals_details.sql` einfügen und ausführen. Das legt Tabellen,
+   `supabase/migrations/0002_households.sql`, `supabase/migrations/0003_removals.sql`,
+   `supabase/migrations/0004_removals_details.sql` und `supabase/migrations/0005_quantity_numbers.sql`
+   einfügen und ausführen. Das legt Tabellen,
    Zugriffsregeln und Standardkategorien an. `0002` legt außerdem den Haushalt „Unser Haushalt“
    mit den Standardkategorien an, `0003` das Entnahme-Protokoll für die Verbrauchsseite, `0004`
-   merkt sich darin auch die Details. Jede Migration wird nur einmal ausgeführt.
+   merkt sich darin auch die Details, `0005` speichert Mengen als Zahlen. Jede Migration wird nur einmal ausgeführt.
    (Bestehendes Projekt? Dann siehe „Umstellung auf Haushalte“ weiter unten.)
 3. **Authentication › Users › Add user**: eigenen Nutzer (E-Mail + Passwort) anlegen,
    „Auto Confirm User“ aktivieren. Anschließend im SQL Editor sich selbst in den Haushalt
@@ -168,6 +169,23 @@ Die App funktioniert vorher und nachher.
    und ausführen. Nur einmal ausführen; ein zweiter Lauf schlägt fehl und ändert nichts.
 2. `supabase/check-migration.sql` **Teil 4** ausführen: Die Spalte `details` wird angezeigt.
 3. In der App einen Eintrag mit Details entnehmen: Teil 4b zeigt ihn mit seinen Details.
+
+## Mengen als Zahlen (einmalig)
+
+Gilt für ein Projekt, das schon `0004_removals_details.sql` kennt. `0005_quantity_numbers.sql`
+ergänzt Bestand und Entnahme-Protokoll um Gewicht (g), Volumen (ml), Anzahl und Einheit und
+füllt sie aus der bisherigen Textangabe („306 g - 1 Portion“). Was sich nicht als Zahl lesen
+lässt („Glas 2“, „Fisch kpl.“), wird an die Details angehängt. Der alte Text bleibt als
+Sicherung erhalten.
+
+1. **Vorschau:** Im **SQL Editor** den Inhalt von `supabase/preview-0005.sql` ausführen. Ändert
+   nichts; zeigt für jede Angabe Gramm, Milliliter, Anzahl, Einheit und was an die Details geht.
+2. Passt alles: `supabase/migrations/0005_quantity_numbers.sql` einfügen und ausführen. Nur
+   einmal ausführen; ein zweiter Lauf schlägt fehl und ändert nichts.
+3. `supabase/check-migration.sql` **Teil 5** ausführen: 5a zählt Einträge mit und ohne Zahlen,
+   5b zeigt die neuesten Einträge.
+4. Erst danach die neue App-Version veröffentlichen; sie setzt die neuen Spalten voraus.
+   Zwischen Schritt 2 und 4 möglichst nichts eintragen.
 
 ## Umstellung auf Haushalte (einmalig)
 

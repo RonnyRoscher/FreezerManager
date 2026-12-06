@@ -57,3 +57,21 @@ where table_schema = 'public' and table_name = 'removals' and column_name = 'det
 
 -- 4b) Die letzten Entnahmen mit ihren Details (vor der Umstellung leer).
 select name, details, removed_at from public.removals order by removed_at desc limit 5;
+
+-- ===========================================================================
+-- TEIL 5: Mengen als Zahlen (erst NACH 0005 ausführen)
+-- ===========================================================================
+
+-- 5a) Einträge mit und ohne Zahlen. Ohne Zahlen bleiben nur Einträge, deren Menge leer war
+--     oder sich gar nicht lesen ließ (z. B. „1/5 Glas (Rest)“).
+select 'eingelagert' as wo, count(*) filter (where weight_g is not null or volume_ml is not null or count is not null)::int as mit_zahlen,
+       count(*) filter (where weight_g is null and volume_ml is null and count is null)::int as ohne_zahlen
+from public.items
+union all
+select 'entnommen', count(*) filter (where weight_g is not null or volume_ml is not null or count is not null)::int,
+       count(*) filter (where weight_g is null and volume_ml is null and count is null)::int
+from public.removals;
+
+-- 5b) Die zehn neuesten Einträge mit ihren Zahlen.
+select name, weight_g, volume_ml, count, count_unit, details, quantity as alt
+from public.items order by created_at desc limit 10;
