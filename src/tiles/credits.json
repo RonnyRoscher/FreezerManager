@@ -66,11 +66,8 @@
     "honig": {
       "file": "honig.webp",
       "title": "Honig",
-      "author": "Government of Antigua and Barbuda",
-      "license": "Public domain",
-      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Antiguan_honey_products_at_an_exhibition_in_Saint_Lucia.jpg",
-      "version": "a5f8e970"
+      "own": true,
+      "version": "c449043d"
     },
     "kompott": {
       "file": "kompott.webp",
@@ -398,11 +395,8 @@
     "honig/honig": {
       "file": "honig--honig.webp",
       "title": "Honig",
-      "author": "Scott Bauer, USDA ARS",
-      "license": "Public domain",
-      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Runny_hunny.jpg",
-      "version": "80665a56"
+      "own": true,
+      "version": "c449043d"
     },
     "kompott/apfelmus": {
       "file": "kompott--apfelmus.webp",

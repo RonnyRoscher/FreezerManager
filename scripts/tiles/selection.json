@@ -25,7 +25,7 @@
       "title": "Gewürze"
     },
     "honig": {
-      "file": "File:Antiguan honey products at an exhibition in Saint Lucia.jpg",
+      "own": "own/honig.jpg",
       "title": "Honig"
     },
     "kompott": {
@@ -183,7 +183,7 @@
       "title": "Wacholder"
     },
     "honig/honig": {
-      "file": "File:Runny hunny.jpg",
+      "own": "own/honig.jpg",
       "title": "Honig"
     },
     "kompott/brombeere": {
