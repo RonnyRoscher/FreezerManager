@@ -12,11 +12,11 @@
     "fertiggerichte": {
       "file": "fertiggerichte.webp",
       "title": "Fertiggerichte",
-      "author": "Tiefkuehlfan",
-      "license": "CC BY-SA 3.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gefriertruhe.JPG",
-      "version": "488d354d"
+      "author": "Dina Said",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Egyptian_food_Koshary.jpg",
+      "version": "8ceacf71"
     },
     "fisch": {
       "file": "fisch.webp",
@@ -147,11 +147,11 @@
     "suppen & soßen": {
       "file": "suppen-sossen.webp",
       "title": "Suppen & Soßen",
-      "author": "Andy Mabbett",
+      "author": "Whoisjohngalt",
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Alfred_Meakin_%27Tonquin%27_tableware_-_2022-10-10_-_Andy_Mabbett_-_05.jpg",
-      "version": "64ad946e"
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bowl_of_lentil_soup_with_green_and_red_lentils.jpg",
+      "version": "84a15b93"
     }
   },
   "groups": {
