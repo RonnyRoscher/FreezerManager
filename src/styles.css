@@ -721,7 +721,8 @@ a.button {
   font-weight: 400;
 }
 
-.consumption-restock {
+.consumption-restock,
+.consumption-amount {
   margin: 0.25rem 0 0;
   font-size: 0.85rem;
   color: var(--muted);

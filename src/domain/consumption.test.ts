@@ -1,6 +1,7 @@
 import { buildConsumption, findSeason, monthSeries, nextRestock } from './consumption';
 import { makeItem } from '../test/fixtures';
 import type { Category, Removal } from './types';
+import type { Quantity } from './quantity';
 
 const today = '2026-12-05';
 const fish: Category = { id: 'cat-fish', name: 'Fisch', max_months: 4 };
@@ -123,5 +124,84 @@ describe('buildConsumption', () => {
       today,
     );
     expect(result.map((c) => c.name)).toEqual(['Fische', 'Wild']);
+  });
+});
+
+describe('portions, unit, weight and volume', () => {
+  const at = (r: Removal, q: Partial<Quantity>): Removal => ({ ...r, ...q });
+  const item = (name: string, q: Partial<Quantity>) => makeItem({ name, frozen_at: '2026-06-10', category: fish, ...q });
+  const months = 90 / 30.4;
+
+  test('entries count with their count, without one as 1', () => {
+    const [category] = buildConsumption(
+      [item('Forelle', { count: 2, count_unit: 'Stück' }), item('Forelle', {})],
+      [
+        at(removal('Forelle', '2026-04-20', '2026-09-06'), { count: 3, count_unit: 'Stück' }),
+        at(removal('Forelle', '2026-04-20', '2026-10-10'), {}),
+      ],
+      [fish],
+      today,
+    );
+    const [trout] = category.groups;
+    expect(trout.stock).toBe(3);
+    expect(trout.perMonth).toBeCloseTo(4 / months, 5);
+    if (trout.forecast.kind !== 'lasts') throw new Error('expected a forecast');
+    expect(trout.forecast.months).toBeCloseTo(3 / (4 / months), 5);
+    expect(trout.months.find((m) => m.month === '2026-09')?.count).toBe(3);
+    expect(category.stock).toBe(3);
+    expect(category.months.reduce((s, m) => s + m.count, 0)).toBe(4);
+  });
+
+  test('the restock need is in portions', () => {
+    const [category] = buildConsumption(
+      [item('Bachforelle', { count: 2 }), makeItem({ name: 'Bachforelle', frozen_at: '2026-07-01', category: fish })],
+      [
+        at(removal('Bachforelle', '2026-04-20', '2026-09-06'), { count: 2 }),
+        at(removal('Bachforelle', '2026-05-02', '2026-10-10'), { count: 2 }),
+        at(removal('Bachforelle', '2026-08-30', '2026-11-15'), { count: 2 }),
+      ],
+      [fish],
+      today,
+    );
+    const [trout] = category.groups;
+    if (trout.restock.kind !== 'until') throw new Error('expected a restock');
+    expect(trout.restock.need).toBeCloseTo(((6 / months) * 117) / 30.4, 5);
+    expect(trout.restock.missing).toBe(Math.ceil(trout.restock.need! - 3));
+  });
+
+  test('the unit is the most frequent one, Portion without counts or on a tie', () => {
+    const unitOf = (entries: Partial<Quantity>[]) =>
+      buildConsumption(entries.map((q) => item('Gelee', q)), [], [fish], today)[0].groups[0].unit;
+    expect(unitOf([{ count: 1, count_unit: 'Glas' }, { count: 2, count_unit: 'Glas' }, { count: 1, count_unit: 'Dose' }])).toBe('Glas');
+    expect(unitOf([{}, {}])).toBe('Portion');
+    expect(unitOf([{ count: 1, count_unit: 'Glas' }, { count: 1, count_unit: 'Dose' }])).toBe('Portion');
+  });
+
+  test('weight: stock from items, rate from removals with weight', () => {
+    const [category] = buildConsumption(
+      [item('Forelle', { weight_g: 300 }), item('Forelle', { weight_g: 500 }), item('Forelle', {})],
+      [
+        at(removal('Forelle', '2026-04-20', '2026-09-06'), { weight_g: 400 }),
+        at(removal('Forelle', '2026-04-20', '2026-10-10'), { weight_g: 200 }),
+        removal('Forelle', '2026-04-20', '2026-11-10'),
+      ],
+      [fish],
+      today,
+    );
+    const [trout] = category.groups;
+    expect(trout.weight?.stock).toBe(800);
+    expect(trout.weight?.perMonth).toBeCloseTo(600 / months, 5);
+    expect(trout.volume).toBeNull();
+  });
+
+  test('volume without enough removals has no rate; no weight at all gives null', () => {
+    const [category] = buildConsumption(
+      [item('Fond', { volume_ml: 750 })],
+      [at(removal('Fond', '2026-04-20', '2026-09-06'), { volume_ml: 500 })],
+      [fish],
+      today,
+    );
+    expect(category.groups[0].volume).toEqual({ stock: 750, perMonth: null });
+    expect(category.groups[0].weight).toBeNull();
   });
 });

@@ -1,6 +1,7 @@
 import { addMonths, daysBetween, todayIso } from './dates';
 import { groupName, normalizeKey } from './tiles';
 import type { Category, ItemView, Removal } from './types';
+import type { CountUnit, Quantity } from './quantity';
 
 /** Removals of this many days back give the consumption rate. */
 export const RATE_WINDOW_DAYS = 180;
@@ -24,10 +25,17 @@ export type Restock =
   | { kind: 'none' }
   | { kind: 'in-season'; season: Season }
   | { kind: 'until'; date: string; season: Season; need: number | null; missing: number | null };
+/** Weight (g) or volume (ml): what is in stock and what is withdrawn per month. */
+export type Amount = { stock: number; perMonth: number | null };
 export type GroupConsumption = {
   key: string;
   name: string;
+  /** Stock, rates, bars and forecast count portions: each entry with its count, without one as 1. */
   stock: number;
+  /** The most frequent unit of the group's counts, to name the portions. */
+  unit: CountUnit;
+  weight: Amount | null;
+  volume: Amount | null;
   perMonth: number | null;
   months: MonthCount[];
   forecast: Forecast;
@@ -50,14 +58,17 @@ function dayOf(value: string): string {
 
 const monthOf = (day: string) => Number(day.slice(5, 7));
 
-/** Removals per calendar month for the 12 months up to and including today's. */
-export function monthSeries(dates: string[], today: string): MonthCount[] {
+/** Portions of an entry: its count, without one 1. */
+const portions = (q: Partial<Quantity>) => q.count ?? 1;
+
+/** Removals (or, with weights, portions) per calendar month for the 12 months up to and including today's. */
+export function monthSeries(dates: string[], today: string, weights?: number[]): MonthCount[] {
   const months = Array.from({ length: 12 }, (_, i) => addMonths(`${today.slice(0, 7)}-01`, i - 11).slice(0, 7));
   const counts = new Map(months.map((m) => [m, 0]));
-  for (const date of dates) {
+  dates.forEach((date, i) => {
     const month = dayOf(date).slice(0, 7);
-    if (counts.has(month)) counts.set(month, counts.get(month)! + 1);
-  }
+    if (counts.has(month)) counts.set(month, counts.get(month)! + (weights?.[i] ?? 1));
+  });
   return months.map((month) => ({ month, count: counts.get(month)! }));
 }
 
@@ -95,11 +106,40 @@ export function nextRestock(season: Season, today: string): string | null {
 
 type Log = { coverage: number; firstDay: string | null };
 
-/** Rate per month from the removal days of a group or category, or null without enough data. */
-function rate(days: string[], log: Log, today: string): number | null {
+type Withdrawal = { day: string; n: number };
+
+/** Amount per month from the removals of a group or category, or null without enough data. */
+function rate(removals: Withdrawal[], log: Log, today: string): number | null {
   if (log.coverage < MIN_LOG_DAYS) return null;
-  const recent = days.filter((d) => daysBetween(d, today) < RATE_WINDOW_DAYS).length;
-  return recent >= MIN_REMOVALS ? recent / (log.coverage / DAYS_PER_MONTH) : null;
+  const recent = removals.filter((r) => daysBetween(r.day, today) < RATE_WINDOW_DAYS);
+  if (recent.length < MIN_REMOVALS) return null;
+  return recent.reduce((sum, r) => sum + r.n, 0) / (log.coverage / DAYS_PER_MONTH);
+}
+
+/** The most frequent unit among entries with a count; Portion without counts or on a tie. */
+function mostFrequentUnit(entries: Partial<Quantity>[]): CountUnit {
+  const counts = new Map<CountUnit, number>();
+  for (const e of entries) if (e.count != null && e.count_unit) counts.set(e.count_unit, (counts.get(e.count_unit) ?? 0) + 1);
+  const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  if (ranked.length === 0 || (ranked.length > 1 && ranked[0][1] === ranked[1][1])) return 'Portion';
+  return ranked[0][0];
+}
+
+/** Stock and rate of weight or volume, or null when no entry of the group has one. */
+function amount(
+  field: 'weight_g' | 'volume_ml',
+  items: Partial<Quantity>[],
+  removals: { day: string; removal: Removal }[],
+  log: Log,
+  today: string,
+): Amount | null {
+  const stocked = items.filter((i) => i[field] != null);
+  const withdrawn = removals.filter((r) => r.removal[field] != null);
+  if (stocked.length === 0 && withdrawn.length === 0) return null;
+  return {
+    stock: stocked.reduce((sum, i) => sum + i[field]!, 0),
+    perMonth: rate(withdrawn.map((r) => ({ day: r.day, n: r.removal[field]! })), log, today),
+  };
 }
 
 function forecast(stock: number, removalCount: number, perMonth: number | null, log: Log): Forecast {
@@ -173,31 +213,34 @@ export function buildConsumption(
             ...g.items.map((i) => ({ day: i.frozen_at, name: i.name })),
             ...g.removals.map((r) => ({ day: r.day, name: r.removal.name })),
           ].sort((a, b) => a.day.localeCompare(b.day))[g.items.length + g.removals.length - 1];
-          const removalDays = g.removals.map((r) => r.day);
-          const perMonth = rate(removalDays, log, today);
-          const stock = g.items.length;
+          const withdrawals = g.removals.map((r) => ({ day: r.day, n: portions(r.removal) }));
+          const perMonth = rate(withdrawals, log, today);
+          const stock = g.items.reduce((sum, i) => sum + portions(i), 0);
           const frozen = [...g.items.map((i) => i.frozen_at), ...g.removals.map((r) => r.removal.frozen_at)];
           return {
             key: groupKey,
             name: groupName(latest.name),
             stock,
+            unit: mostFrequentUnit([...g.items, ...g.removals.map((r) => r.removal)]),
+            weight: amount('weight_g', g.items, g.removals, log, today),
+            volume: amount('volume_ml', g.items, g.removals, log, today),
             perMonth,
-            months: monthSeries(removalDays, today),
-            forecast: forecast(stock, removalDays.length, perMonth, log),
+            months: monthSeries(withdrawals.map((w) => w.day), today, withdrawals.map((w) => w.n)),
+            forecast: forecast(stock, withdrawals.length, perMonth, log),
             restock: restock(frozen, stock, perMonth, today),
           };
         })
         .sort(byForecast);
-      const allDays = [...cat.groups.values()].flatMap((g) => g.removals.map((r) => r.day));
+      const all = [...cat.groups.values()].flatMap((g) => g.removals.map((r) => ({ day: r.day, n: portions(r.removal) })));
       const stock = groups.reduce((sum, g) => sum + g.stock, 0);
-      const perMonth = rate(allDays, log, today);
+      const perMonth = rate(all, log, today);
       return {
         key,
         name: cat.name,
         stock,
         perMonth,
-        months: monthSeries(allDays, today),
-        forecast: forecast(stock, allDays.length, perMonth, log),
+        months: monthSeries(all.map((w) => w.day), today, all.map((w) => w.n)),
+        forecast: forecast(stock, all.length, perMonth, log),
         groups,
       };
     })

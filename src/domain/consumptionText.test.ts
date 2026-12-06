@@ -1,8 +1,22 @@
-import { forecastText, perMonthText, restockText, seasonText } from './consumptionText';
+import { amountText, forecastText, perMonthText, restockText, seasonText, unitText } from './consumptionText';
 
 test('perMonthText', () => {
-  expect(perMonthText(2.5)).toBe('Ø 2,5 pro Monat');
-  expect(perMonthText(1.0133)).toBe('Ø 1 pro Monat');
+  expect(perMonthText(2.5)).toBe('Ø 2,5 Portionen pro Monat');
+  expect(perMonthText(1.0133)).toBe('Ø 1 Portion pro Monat');
+  expect(perMonthText(2, 'Glas')).toBe('Ø 2 Gläser pro Monat');
+  expect(perMonthText(0.5, 'Stück')).toBe('Ø 0,5 Stück pro Monat');
+});
+
+test('unitText', () => {
+  expect(unitText(3, 'Portion')).toBe('3 Portionen');
+  expect(unitText(1, 'Glas')).toBe('1 Glas');
+  expect(unitText(0, 'Dose')).toBe('0 Dosen');
+});
+
+test('amountText', () => {
+  expect(amountText('Gewicht', { stock: 1800, perMonth: 650.4 })).toBe('Gewicht: Bestand 1,8 kg · Ø 650 g pro Monat');
+  expect(amountText('Volumen', { stock: 750, perMonth: null })).toBe('Volumen: Bestand 750 ml');
+  expect(amountText('Volumen', { stock: 0, perMonth: 1520 })).toBe('Volumen: Bestand 0 ml · Ø 1,5 l pro Monat');
 });
 
 test('forecastText', () => {

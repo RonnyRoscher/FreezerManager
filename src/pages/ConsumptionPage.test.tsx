@@ -43,8 +43,8 @@ test('shows stock, rate, forecast, restock and chart per group, scarcest first',
   const groups = within(meatSection).getAllByRole('article');
   expect(groups.map((g) => g.getAttribute('aria-label'))).toEqual(['Hackfleisch', 'Steak']);
   const mince = groups[0];
-  expect(mince).toHaveTextContent('Bestand 2');
-  expect(mince).toHaveTextContent(/Ø [\d,]+ pro Monat/);
+  expect(mince).toHaveTextContent('Bestand 2 Portionen');
+  expect(mince).toHaveTextContent(/Ø [\d,]+ Portion(en)? pro Monat/);
   expect(mince).toHaveTextContent(/reicht noch/);
   expect(mince).toHaveTextContent(/Bis \S+: .* · bisher eingefroren/);
   expect(within(mince).getByRole('img', { name: 'Hackfleisch: Entnahmen der letzten 12 Monate' })).toBeInTheDocument();
@@ -89,4 +89,32 @@ test('falls back to all categories when the remembered one has nothing to show',
   expect(await screen.findByRole('region', { name: 'Fleisch' })).toBeInTheDocument();
   expect(screen.getByRole('region', { name: 'Gemüse' })).toBeInTheDocument();
   expect((screen.getByLabelText('Kategorie') as HTMLSelectElement).value).toBe('');
+});
+
+test('shows a weight line only for groups with weights, and the unit of jars', async () => {
+  const jam = (days: number): Removal => ({ ...removal('Gelee', days, veg), count: 1, count_unit: 'Glas' });
+  const repo = seededRepository({
+    removals: [
+      { ...removal('Hackfleisch', 100), weight_g: 500 },
+      { ...removal('Hackfleisch', 60), weight_g: 400 },
+      jam(80),
+      jam(40),
+    ],
+  });
+  await repo.createItem({
+    name: 'Hackfleisch', details: null, weight_g: 1200, count: 2, count_unit: 'Portion',
+    category_id: meat.id, compartment_id: drawer2.id, frozen_at: frozen,
+  });
+  await repo.createItem({
+    name: 'Gelee', details: null, count: 3, count_unit: 'Glas', category_id: veg.id, compartment_id: drawer2.id, frozen_at: frozen,
+  });
+  renderApp('#/verbrauch', repo);
+  const mince = await screen.findByRole('article', { name: 'Hackfleisch' });
+  expect(mince).toHaveTextContent('Bestand 2 Portionen');
+  expect(mince).toHaveTextContent(/Gewicht: Bestand 1,2 kg · Ø \d+ g pro Monat/);
+  const jelly = screen.getByRole('article', { name: 'Gelee' });
+  expect(jelly).toHaveTextContent('Bestand 3 Gläser');
+  expect(jelly).toHaveTextContent(/Ø [\d,]+ Gl(as|äser) pro Monat/);
+  expect(jelly).not.toHaveTextContent('Gewicht');
+  expect(jelly).not.toHaveTextContent('Volumen');
 });

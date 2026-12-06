@@ -1,5 +1,6 @@
 import { formatDate } from './dates';
-import type { Forecast, Restock, Season } from './consumption';
+import type { Amount, Forecast, Restock, Season } from './consumption';
+import { formatAmount, type CountUnit } from './quantity';
 
 export const MONTH_SHORT = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
 export const MONTH_LONG = [
@@ -8,8 +9,22 @@ export const MONTH_LONG = [
 
 const number = (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits: 1 });
 
-export function perMonthText(perMonth: number): string {
-  return `Ø ${number(perMonth)} pro Monat`;
+const PLURAL: Record<CountUnit, string> = { Portion: 'Portionen', Stück: 'Stück', Glas: 'Gläser', Dose: 'Dosen' };
+
+/** „3 Portionen“, „1 Glas“, „0,5 Stück“. */
+export function unitText(n: number, unit: CountUnit): string {
+  return `${number(n)} ${number(n) === '1' ? unit : PLURAL[unit]}`;
+}
+
+export function perMonthText(perMonth: number, unit: CountUnit = 'Portion'): string {
+  return `Ø ${unitText(perMonth, unit)} pro Monat`;
+}
+
+/** „Gewicht: Bestand 1,8 kg · Ø 650 g pro Monat“; without a rate only the stock. */
+export function amountText(label: 'Gewicht' | 'Volumen', amount: Amount): string {
+  const small = label === 'Gewicht' ? 'g' : 'ml';
+  const stock = `${label}: Bestand ${formatAmount(amount.stock, small)}`;
+  return amount.perMonth === null ? stock : `${stock} · Ø ${formatAmount(Math.round(amount.perMonth), small)} pro Monat`;
 }
 
 export function forecastText(forecast: Forecast): string {

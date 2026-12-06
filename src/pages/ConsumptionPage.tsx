@@ -3,7 +3,8 @@ import { BarChart } from '../components/BarChart';
 import { useRepository } from '../data/RepositoryContext';
 import { RemovalsUnavailableError } from '../data/repository';
 import { buildConsumption, type CategoryConsumption, type GroupConsumption } from '../domain/consumption';
-import { forecastText, perMonthText, restockText } from '../domain/consumptionText';
+import { amountText, forecastText, perMonthText, restockText, unitText } from '../domain/consumptionText';
+import type { CountUnit } from '../domain/quantity';
 import { todayIso } from '../domain/dates';
 import type { Category, ItemView, Removal } from '../domain/types';
 import { LOAD_FAILED } from '../lib/messages';
@@ -21,11 +22,13 @@ function loadCategory(): string {
   }
 }
 
-function Figures({ stock, perMonth, forecast }: Pick<GroupConsumption, 'stock' | 'perMonth' | 'forecast'>) {
+type FiguresProps = Pick<GroupConsumption, 'stock' | 'perMonth' | 'forecast'> & { unit?: CountUnit };
+
+function Figures({ stock, perMonth, forecast, unit = 'Portion' }: FiguresProps) {
   return (
     <p className="consumption-figures">
-      <span>Bestand {stock}</span>
-      {perMonth !== null && <span>{perMonthText(perMonth)}</span>}
+      <span>Bestand {unitText(stock, unit)}</span>
+      {perMonth !== null && <span>{perMonthText(perMonth, unit)}</span>}
       <span className={`consumption-forecast forecast-${forecast.kind}`}>{forecastText(forecast)}</span>
     </p>
   );
@@ -38,6 +41,8 @@ function GroupRow({ group }: { group: GroupConsumption }) {
       <div className="consumption-text">
         <h3>{group.name}</h3>
         <Figures {...group} />
+        {group.weight && <p className="consumption-amount">{amountText('Gewicht', group.weight)}</p>}
+        {group.volume && <p className="consumption-amount">{amountText('Volumen', group.volume)}</p>}
         {restock && <p className="consumption-restock">{restock}</p>}
       </div>
       <BarChart months={group.months} label={group.name} />
