@@ -259,3 +259,12 @@ describe('removals', () => {
     expect(await repo.listRemovals()).toEqual([removal]);
   });
 });
+
+test('listItemDetails lists each filled-in detail once, sorted', async () => {
+  const repo = setup();
+  await repo.createItem({ ...input, details: 'vom Metzger' });
+  await repo.createItem({ ...input, details: 'vom Metzger' });
+  await repo.createItem({ ...input, details: '  ' });
+  await repo.createItem({ ...input, details: 'Bio' });
+  expect(await repo.listItemDetails()).toEqual(['Bio', 'vom Metzger']);
+});

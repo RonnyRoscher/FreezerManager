@@ -68,6 +68,7 @@ export function ItemFormPage() {
   const [freezers, setFreezers] = useState<FreezerWithCompartments[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [names, setNames] = useState<string[]>([]);
+  const [detailSuggestions, setDetailSuggestions] = useState<string[]>([]);
   const [fields, setFields] = useState<Fields | null>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -80,16 +81,18 @@ export function ItemFormPage() {
     let active = true;
     (async () => {
       try {
-        const [f, c, n, item] = await Promise.all([
+        const [f, c, n, d, item] = await Promise.all([
           repo.listFreezers(),
           repo.listCategories(),
           repo.listItemNames(),
+          repo.listItemDetails(),
           id ? repo.getItem(id) : Promise.resolve(null),
         ]);
         if (!active) return;
         setFreezers(f);
         setCategories(c);
         setNames(n);
+        setDetailSuggestions(d);
         if (id && !item) {
           setError(NOT_IN_STOCK);
           return;
@@ -221,8 +224,20 @@ export function ItemFormPage() {
         </datalist>
         <label>
           Details
-          <input value={fields.details} onChange={(e) => set({ details: e.target.value })} />
+          <input
+            value={fields.details}
+            list="details-suggestions"
+            autoComplete="off"
+            onChange={(e) => set({ details: e.target.value })}
+          />
         </label>
+        <datalist id="details-suggestions">
+          {detailSuggestions.map((d) => (
+            <option key={d} value={d}>
+              {d}
+            </option>
+          ))}
+        </datalist>
         <label>
           Menge
           <input

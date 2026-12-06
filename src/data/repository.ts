@@ -13,6 +13,12 @@ import type {
   Removal,
 } from '../domain/types';
 
+/** Each filled-in detail once (trimmed), sorted for German. */
+export function distinctDetails(details: (string | null)[]): string[] {
+  const filled = details.map((d) => d?.trim() ?? '').filter((d) => d !== '');
+  return [...new Set(filled)].sort((a, b) => a.localeCompare(b, 'de'));
+}
+
 /** Thrown when deleting a freezer, compartment or category that still has items. */
 export class InUseError extends Error {
   constructor(public count: number) {
@@ -54,6 +60,8 @@ export interface Repository {
   getItem(id: string): Promise<ItemView | null>;
   findItemByShortCode(code: string): Promise<ItemView | null>;
   listItemNames(): Promise<string[]>;
+  /** Filled-in details of the items in stock, each once, sorted. */
+  listItemDetails(): Promise<string[]>;
   createItem(input: ItemInput): Promise<Item>;
   updateItem(id: string, input: ItemInput): Promise<Item>;
   /** Returns the deleted item, or null if it no longer exists. */

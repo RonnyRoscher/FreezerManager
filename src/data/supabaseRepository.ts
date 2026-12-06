@@ -3,7 +3,7 @@ import { appBaseUrl } from '../domain/qrUrl';
 import { normalizeShortCode } from '../domain/shortCode';
 import type { Category, Compartment, Freezer, HouseholdRef, Item, ItemView, Removal } from '../domain/types';
 import { createWithShortCode } from './createWithShortCode';
-import { DuplicateShortCodeError, InUseError, RemovalsUnavailableError, type Repository, type Session } from './repository';
+import { DuplicateShortCodeError, InUseError, distinctDetails, RemovalsUnavailableError, type Repository, type Session } from './repository';
 
 const ITEM_SELECT = '*, category:categories(*), compartment:compartments(*, freezer:freezers(*))';
 
@@ -105,6 +105,10 @@ export function createSupabaseRepository(client: SupabaseClient): Repository {
           .maybeSingle(),
       );
       return row ? rowToItemView(row as ItemRow) : null;
+    },
+    async listItemDetails() {
+      const rows = check(await client.from('items').select('details').not('details', 'is', null)) as { details: string | null }[];
+      return distinctDetails(rows.map((r) => r.details));
     },
     async listItemNames() {
       const rows = check(await client.from('items').select('name')) as { name: string }[];

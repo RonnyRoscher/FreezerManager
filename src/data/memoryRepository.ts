@@ -11,7 +11,7 @@ import type {
   Removal,
 } from '../domain/types';
 import { createWithShortCode } from './createWithShortCode';
-import { DuplicateShortCodeError, InUseError, type Repository, type Session } from './repository';
+import { DuplicateShortCodeError, InUseError, distinctDetails, type Repository, type Session } from './repository';
 
 export type MemorySeed = {
   freezers?: Freezer[];
@@ -172,6 +172,9 @@ export function createMemoryRepository(seed: MemorySeed = {}): Repository {
     async listItemNames() {
       const b = bucket();
       return [...new Set(b.items.map((i) => i.name))].sort((x, y) => x.localeCompare(y, 'de'));
+    },
+    async listItemDetails() {
+      return distinctDetails(bucket().items.map((i) => i.details));
     },
     async createItem(input) {
       const b = bucket();

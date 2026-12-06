@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { fakePrinter } from '../test/fakePrinter';
 import { PrinterUserError } from '../printer/printerMessages';
@@ -79,6 +79,23 @@ test('suggests names from existing items', async () => {
   });
   await openForm(repo);
   expect(await screen.findByRole('option', { name: 'Erbsen', hidden: true })).toBeInTheDocument();
+});
+
+test('suggests details from existing items', async () => {
+  const repo = seededRepository();
+  const item = (name: string, details: string | null) =>
+    repo.createItem({ name, details, quantity: null, category_id: veg.id, compartment_id: top.id, frozen_at: '2026-01-01' });
+  await item('Erbsen', 'aus dem Garten');
+  await item('Bohnen', 'aus dem Garten');
+  await item('Möhren', null);
+  await item('Lauch', 'blanchiert');
+  await openForm(repo);
+  const details = await screen.findByLabelText('Details');
+  expect(details).toHaveAttribute('list', 'details-suggestions');
+  const list = document.getElementById('details-suggestions')!;
+  await waitFor(() =>
+    expect([...list.querySelectorAll('option')].map((o) => o.getAttribute('value'))).toEqual(['aus dem Garten', 'blanchiert']),
+  );
 });
 
 test('"Speichern & Label drucken" prints the new item', async () => {
