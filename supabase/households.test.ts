@@ -541,7 +541,8 @@ describe('supabase/check-migration.sql', () => {
   const sql = readFileSync('supabase/check-migration.sql', 'utf8');
   const part1 = sql.slice(sql.indexOf('-- TEIL 1'), sql.indexOf('-- TEIL 2'));
   const part2 = sql.slice(sql.indexOf('-- TEIL 2'), sql.indexOf('-- TEIL 3'));
-  const part3 = sql.slice(sql.indexOf('-- TEIL 3'));
+  const part3 = sql.slice(sql.indexOf('-- TEIL 3'), sql.indexOf('-- TEIL 4'));
+  const part4 = sql.slice(sql.indexOf('-- TEIL 4'));
   const run = async (db: Db, text: string) => {
     const results = await db.exec(text);
     return results.filter((r) => r.fields.length > 0).map((r) => r.rows as Record<string, unknown>[]);
@@ -578,5 +579,13 @@ describe('supabase/check-migration.sql', () => {
     const [log, triggers] = await run(db, part3);
     expect(log).toEqual([{ entnahmen: 0 }]);
     expect(triggers.map((r) => r.trigger)).toEqual(['items_log_removal', 'items_unlog_removal']);
+  });
+
+  it('part 4 runs after 0004 and shows the details column', async () => {
+    const { db } = await seededLegacyDb();
+    for (const m of ['0002', '0003', '0004'] as const) await applyMigration(db, m);
+    const [column, latest] = await run(db, part4);
+    expect(column).toEqual([{ column_name: 'details', data_type: 'text' }]);
+    expect(latest).toEqual([]);
   });
 });
