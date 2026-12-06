@@ -83,3 +83,27 @@ test('every registered photo has a version matching its file', () => {
     expect(image.version, image.file).toBe(hash);
   }
 });
+
+describe('details of the entries', () => {
+  const t: ImageTables = {
+    categories: { geflügel: img('gefluegel.webp') },
+    groups: {
+      'geflügel/pute': img('pute.webp'),
+      'geflügel/pute rollbraten': img('rollbraten.webp'),
+      'geflügel/hühnchen': img('huehnchen.webp'),
+    },
+  };
+
+  test('name and details together win over the name alone', () => {
+    expect(imageForGroup('Geflügel', 'Pute', t, ['Rollbraten 2 kg'])?.file).toBe('rollbraten.webp');
+  });
+
+  test('details alone pick a photo when the name has none', () => {
+    expect(imageForGroup('Geflügel', 'Reste', t, ['Hühnchen'])?.file).toBe('huehnchen.webp');
+  });
+
+  test('details without a photo change nothing', () => {
+    expect(imageForGroup('Geflügel', 'Pute', t, ['aus dem Garten', null])?.file).toBe('pute.webp');
+    expect(imageForGroup('Geflügel', 'Reste', t, ['aus dem Garten'])?.file).toBe('gefluegel.webp');
+  });
+});

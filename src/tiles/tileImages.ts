@@ -1,4 +1,4 @@
-import { normalizeKey } from '../domain/tiles';
+import { groupName, normalizeKey } from '../domain/tiles';
 import credits from './credits.json';
 import { PLACEHOLDER_SRC } from './placeholder';
 
@@ -37,13 +37,45 @@ export function imageForCategory(category: string, tables: ImageTables = TILE_IM
   return tables.categories[normalizeKey(category)] ?? null;
 }
 
-/** Own photo → photo of a group with the same name elsewhere → category photo → none. */
-export function imageForGroup(category: string, group: string, tables: ImageTables = TILE_IMAGES): TileImage | null {
-  const groupKey = normalizeKey(group);
-  const own = tables.groups[`${normalizeKey(category)}/${groupKey}`];
+/** Photo of the group in its category, else of a group with the same name elsewhere. */
+function groupPhoto(categoryKey: string, groupKey: string, tables: ImageTables): TileImage | null {
+  const own = tables.groups[`${categoryKey}/${groupKey}`];
   if (own) return own;
   const sameName = Object.keys(tables.groups).find((key) => key.endsWith(`/${groupKey}`));
-  return (sameName ? tables.groups[sameName] : null) ?? imageForCategory(category, tables);
+  return sameName ? tables.groups[sameName] : null;
+}
+
+/** Keys from all words of a text down to its first word („rollbraten kg“, „rollbraten“). */
+function wordPrefixes(text: string): string[] {
+  const words = normalizeKey(groupName(text)).split(' ').filter(Boolean);
+  return words.map((_, i) => words.slice(0, words.length - i).join(' '));
+}
+
+/**
+ * Photo for a group tile, from the most specific match down:
+ * name with details of its entries („Pute“ + „Rollbraten 2 kg“) → name → details alone →
+ * category photo → none. Each looks in the own category first, then in the others.
+ */
+export function imageForGroup(
+  category: string,
+  group: string,
+  tables: ImageTables = TILE_IMAGES,
+  details: (string | null)[] = [],
+): TileImage | null {
+  const categoryKey = normalizeKey(category);
+  const groupKey = normalizeKey(group);
+  const filled = details.filter((d): d is string => Boolean(d?.trim()));
+  const longer = (key: string) => key.length > groupKey.length;
+  const keys = [
+    ...filled.flatMap((d) => wordPrefixes(`${group} ${d}`).filter(longer)),
+    groupKey,
+    ...filled.flatMap(wordPrefixes),
+  ];
+  for (const key of keys) {
+    const photo = groupPhoto(categoryKey, key, tables);
+    if (photo) return photo;
+  }
+  return imageForCategory(category, tables);
 }
 
 /** Every photo once, sorted by title (for the credits page). */

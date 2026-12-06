@@ -31,7 +31,7 @@ function CategoryButton({ tile, open, onToggle }: { tile: CategoryTile; open: bo
 function GroupButton({ category, group, open, onToggle }: { category: string; group: GroupTile; open: boolean; onToggle: () => void }) {
   return (
     <button type="button" className="tile" aria-expanded={open} onClick={onToggle}>
-      <TilePhoto src={tileImageSrc(imageForGroup(category, group.name))} />
+      <TilePhoto src={tileImageSrc(imageForGroup(category, group.name, undefined, group.items.map((i) => i.details)))} />
       <span className="tile-body">
         <span className="tile-name">{group.name}</span> <span className="count">{group.count}</span>
         <span className={`tile-date status-${group.status}`}>ältestes: {formatDate(group.oldest)}</span>
