@@ -1,7 +1,7 @@
 {
   "categories": {
     "fertiggerichte": {
-      "file": "File:Egyptian food Koshary.jpg",
+      "file": "File:Gefriertruhe.JPG",
       "title": "Fertiggerichte"
     },
     "fisch": {
@@ -21,7 +21,7 @@
       "title": "Gemüse"
     },
     "gewürze": {
-      "file": "File:بهارات تركية.png",
+      "file": "File:Spices on Spice Bazaar in Istanbul 03.jpg",
       "title": "Gewürze"
     },
     "honig": {
@@ -37,11 +37,11 @@
       "title": "Kräuter"
     },
     "marmelade/gelees": {
-      "file": "File:Jam jar, Kazakhstan.jpg",
+      "file": "File:Confiture de fruit bio dans un rayon.jpg",
       "title": "Marmelade/Gelees"
     },
     "obst": {
-      "file": "File:HK food blue plastic basket 生果 fresh fruit 啤梨 pears Feb 2017 IX1 001.jpg",
+      "file": "File:A few fruits in an amish store..jpg",
       "title": "Obst"
     },
     "pilze": {
@@ -49,11 +49,12 @@
       "title": "Pilze"
     },
     "speise-eis": {
-      "file": "File:Ice cream with garnish.jpg",
-      "title": "Speise-Eis"
+      "file": "File:Erdbeerbecher mit Eis und Sahne.jpg",
+      "title": "Speise-Eis",
+      "crop": "left"
     },
     "suppen & soßen": {
-      "file": "File:Bowl of lentil soup with green and red lentils.jpg",
+      "file": "File:Alfred Meakin 'Tonquin' tableware - 2022-10-10 - Andy Mabbett - 05.jpg",
       "title": "Suppen & Soßen"
     },
     "fleisch": {

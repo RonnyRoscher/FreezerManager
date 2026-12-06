@@ -12,11 +12,11 @@
     "fertiggerichte": {
       "file": "fertiggerichte.webp",
       "title": "Fertiggerichte",
-      "author": "Dina Said",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Egyptian_food_Koshary.jpg",
-      "version": "8ceacf71"
+      "author": "Tiefkuehlfan",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gefriertruhe.JPG",
+      "version": "488d354d"
     },
     "fisch": {
       "file": "fisch.webp",
@@ -66,11 +66,11 @@
     "gewürze": {
       "file": "gewuerze.webp",
       "title": "Gewürze",
-      "author": "F.albatran",
+      "author": "Miomir Magdevski",
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%D8%A8%D9%87%D8%A7%D8%B1%D8%A7%D8%AA_%D8%AA%D8%B1%D9%83%D9%8A%D8%A9.png",
-      "version": "6b82aaa1"
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Spices_on_Spice_Bazaar_in_Istanbul_03.jpg",
+      "version": "c15d552d"
     },
     "honig": {
       "file": "honig.webp",
@@ -102,20 +102,20 @@
     "marmelade/gelees": {
       "file": "marmelade-gelees.webp",
       "title": "Marmelade/Gelees",
-      "author": "Nurken",
+      "author": "Minette Lontsie",
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jam_jar,_Kazakhstan.jpg",
-      "version": "ae5eb67a"
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Confiture_de_fruit_bio_dans_un_rayon.jpg",
+      "version": "6ea0d37c"
     },
     "obst": {
       "file": "obst.webp",
       "title": "Obst",
-      "author": "Doriaviadicmeih",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:HK_food_blue_plastic_basket_%E7%94%9F%E6%9E%9C_fresh_fruit_%E5%95%A4%E6%A2%A8_pears_Feb_2017_IX1_001.jpg",
-      "version": "2d14ebe6"
+      "author": "Tomkozak61",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:A_few_fruits_in_an_amish_store..jpg",
+      "version": "467274d0"
     },
     "pilze": {
       "file": "pilze.webp",
@@ -138,20 +138,20 @@
     "speise-eis": {
       "file": "speise-eis.webp",
       "title": "Speise-Eis",
-      "author": "Izak.50",
-      "license": "CC BY 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ice_cream_with_garnish.jpg",
-      "version": "c8e0bc01"
+      "author": "Manfred&Barbara Aulbach",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Erdbeerbecher_mit_Eis_und_Sahne.jpg",
+      "version": "35db555f"
     },
     "suppen & soßen": {
       "file": "suppen-sossen.webp",
       "title": "Suppen & Soßen",
-      "author": "Whoisjohngalt",
+      "author": "Andy Mabbett",
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bowl_of_lentil_soup_with_green_and_red_lentils.jpg",
-      "version": "84a15b93"
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Alfred_Meakin_%27Tonquin%27_tableware_-_2022-10-10_-_Andy_Mabbett_-_05.jpg",
+      "version": "64ad946e"
     }
   },
   "groups": {
