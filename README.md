@@ -3,13 +3,18 @@
 Kleine Web-App (PWA) zur Verwaltung von Gefriergut:
 
 - **Einfrieren** (z. B. am PC): Lebensmittel, Details, Menge, Kategorie, Datum und Ort
-  (Gerät › Fach) erfassen und ein **Label mit QR-Code** drucken.
+  (Gerät › Fach) erfassen und ein **Label mit QR-Code** drucken. Die Menge sind Zahlen:
+  Gewicht (g) **oder** Volumen (ml) per Auswahlknopf, dazu Anzahl mit Einheit (Portion, Stück,
+  Glas, Dose). Bei einem schon bekannten Namen sind Gewicht/Volumen und Einheit so vorgewählt
+  wie beim letzten Eintrag dieses Namens.
 - **Entnehmen** (am Handy): QR-Code scannen – mit der App oder einfach der normalen
   Kamera-App – und „Entnehmen“ tippen. Kurz danach ist „Rückgängig“ möglich.
 - **Übersicht**: als Kacheln (Startansicht), nach Kategorie oder Alter, filterbar nach Gerät, mit Suche. Einträge kurz vor
   bzw. nach Ablauf der Haltbarkeit (je Kategorie einstellbar) sind gelb bzw. rot markiert.
-- **Verbrauch**: wie viel je Kategorie und Gruppe pro Monat entnommen wird, wie lange der Vorrat
-  noch reicht und – bei saisonalen Lebensmitteln – ob er bis zum nächsten Nachschub reicht.
+- **Verbrauch**: wie viele Portionen je Kategorie und Gruppe pro Monat entnommen werden, wie lange
+  der Vorrat noch reicht und – bei saisonalen Lebensmitteln – ob er bis zum nächsten Nachschub
+  reicht. Jeder Eintrag zählt mit seiner Anzahl (ohne Anzahl als 1); wo Angaben vorhanden sind,
+  zeigt eine Zeile zusätzlich Gewicht bzw. Volumen (Bestand und Ø pro Monat).
   Entnahmen werden ab der Datenbank-Umstellung `0003_removals.sql` protokolliert.
 
 Die Daten liegen in [Supabase](https://supabase.com) (Postgres), daher sehen PC und Handy
