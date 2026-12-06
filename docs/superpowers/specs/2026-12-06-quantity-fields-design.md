@@ -47,7 +47,7 @@ Neue Spalten in `items` und `removals` (alle optional):
 
 | Spalte | Typ | Regel |
 |---|---|---|
-| `weight_g` | integer | > 0 |
+| `weight_g` | integer | > 0; nicht zusammen mit `volume_ml` |
 | `volume_ml` | integer | > 0 |
 | `count` | integer | > 0 |
 | `count_unit` | text | `Portion`, `Stück`, `Glas`, `Dose`; nur zusammen mit `count` |
@@ -88,9 +88,17 @@ Der Test enthält **alle** Angaben aus der Liste des Nutzers mit ihrem erwartete
 
 ## App
 
-- **Formular:** Felder „Gewicht (g)“, „Volumen (ml)“, „Anzahl“ und „Einheit“ (Auswahl,
-  Vorgabe Portion). Nur ganze Zahlen > 0 oder leer; sonst Hinweis „Bitte ganze Zahl angeben“.
-  Einheit ohne Anzahl wird nicht gespeichert.
+- **Formular:** Ein Mengenfeld mit Auswahlknöpfen **Gewicht (g) / Volumen (ml)** – nur eins
+  von beiden ergibt Sinn –, dazu „Anzahl“ und „Einheit“ (Auswahl, Vorgabe Portion). Nur ganze
+  Zahlen > 0 oder leer; sonst Hinweis „Bitte ganze Zahl angeben“. Einheit ohne Anzahl wird
+  nicht gespeichert. In der Datenbank ist höchstens eine der Spalten `weight_g`/`volume_ml`
+  gefüllt (Prüfregel).
+- **Vorauswahl:** Wird ein Name gewählt oder eingetippt, den es schon gab (Bestand oder
+  Entnahmen, Vergleich ohne Groß-/Kleinschreibung), stellt das Formular Gewicht/Volumen so
+  ein wie beim jüngsten Eintrag dieses Namens, der eine der beiden Angaben hat; ebenso die
+  Einheit der Anzahl. Ohne Vorgeschichte: Gewicht und Portion. Geschieht nur beim Ändern des
+  Namens; eine eigene Wahl danach bleibt bestehen. Beim Bearbeiten gilt die gespeicherte
+  Angabe des Eintrags.
 - **Anzeige** (Liste, Entnehmen, Detail): „306 g · 1 Portion“, „750 ml“, „2 Gläser“;
   ab 1000 als „1,2 kg“ / „1,5 l“. Mehrzahl: Portionen, Stück, Gläser, Dosen.
 - **Etikett:** Kurzformen „306 g · 1 Port.“, „2 Stk.“, „1 Gl.“, „1 Dose“; kg/l wie oben.
@@ -119,3 +127,4 @@ Der Test enthält **alle** Angaben aus der Liste des Nutzers mit ihrem erwartete
 - Stück/Glas/Dose zählen für die Schätzung wie Portionen (eine Annäherung).
 - Gewicht-/Volumenzeile im Verbrauch statt eigener Ansicht.
 - Formatierung kg/l ab 1000 mit einer Nachkommastelle.
+- Die Vorauswahl stellt auch die Einheit der Anzahl ein (nicht nur Gewicht/Volumen).
