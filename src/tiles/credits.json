@@ -12,11 +12,8 @@
     "fertiggerichte": {
       "file": "fertiggerichte.webp",
       "title": "Fertiggerichte",
-      "author": "Dina Said",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Egyptian_food_Koshary.jpg",
-      "version": "8ceacf71"
+      "own": true,
+      "version": "3cd1789c"
     },
     "fisch": {
       "file": "fisch.webp",
@@ -39,20 +36,14 @@
     "fonds": {
       "file": "fonds.webp",
       "title": "Fonds",
-      "author": "Miomir Magdevski",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fish_soup_on_a_Carp_Day_festival_01.jpg",
-      "version": "aef03e3b"
+      "own": true,
+      "version": "efc9f8ed"
     },
     "geflügel": {
       "file": "gefluegel.webp",
       "title": "Geflügel",
-      "author": "Dnor",
-      "license": "Public domain",
-      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kycklingfil%C3%A9.jpg",
-      "version": "da88b96a"
+      "own": true,
+      "version": "4916f0a3"
     },
     "gemüse": {
       "file": "gemuese.webp",
@@ -147,11 +138,8 @@
     "suppen & soßen": {
       "file": "suppen-sossen.webp",
       "title": "Suppen & Soßen",
-      "author": "Whoisjohngalt",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bowl_of_lentil_soup_with_green_and_red_lentils.jpg",
-      "version": "84a15b93"
+      "own": true,
+      "version": "d782ba5d"
     }
   },
   "groups": {
@@ -176,11 +164,8 @@
     "fisch/bachforelle": {
       "file": "fisch--bachforelle.webp",
       "title": "Bachforelle",
-      "author": "Robermix",
-      "license": "CC0",
-      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Salmo_trutta_fario.jpg",
-      "version": "f257f330"
+      "own": true,
+      "version": "da5c7fe2"
     },
     "fisch/bachsaibling": {
       "file": "fisch--bachsaibling.webp",

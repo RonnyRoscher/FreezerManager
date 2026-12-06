@@ -4,6 +4,8 @@ Usage: python3 -I fetch_tiles.py selection.json REPO_ROOT
 
 selection.json: {"categories": {key: {"file": "File:…", "title": "Fisch"}}, "groups": {...}}
 Optional "crop": "left" | "right" keeps that edge of a wide photo (e.g. the head of a fish).
+Instead of "file", "own": "own/x.jpg" uses a photo of the household (path relative to the
+selection file); it needs no credit.
 Keys as in src/tiles/tileImages.ts. Writes public/tiles/*.webp and src/tiles/credits.json.
 """
 import hashlib
@@ -94,13 +96,31 @@ def tile(raw, crop='center'):
 
 def main(selection_path, root):
     selection = json.load(open(selection_path, encoding='utf-8'))
-    titles = sorted({e['file'] for kind in ('categories', 'groups') for e in selection[kind].values()})
+    titles = sorted({e['file'] for kind in ('categories', 'groups') for e in selection[kind].values() if 'file' in e})
     info = image_info(titles)
     out_dir = os.path.join(root, 'public', 'tiles')
     os.makedirs(out_dir, exist_ok=True)
     credits = {'categories': {}, 'groups': {}}
     for kind in ('categories', 'groups'):
         for key, entry in sorted(selection[kind].items()):
+            if 'own' in entry:
+                # The household's own photo (path relative to the selection file): no license to credit.
+                name = file_name(kind, key)
+                target = os.path.join(out_dir, name)
+                source = os.path.join(os.path.dirname(os.path.abspath(selection_path)), entry['own'])
+                if os.path.exists(target) and not os.environ.get('REFETCH'):
+                    data = open(target, 'rb').read()
+                else:
+                    data = tile(open(source, 'rb').read(), entry.get('crop', 'center'))
+                    open(target, 'wb').write(data)
+                credits[kind][key] = {
+                    'file': name,
+                    'title': entry['title'],
+                    'own': True,
+                    'version': hashlib.sha1(data).hexdigest()[:8],
+                }
+                print(f'{key} -> {name} ({len(data) // 1024} KB, eigenes Foto)', flush=True)
+                continue
             meta = info[entry['file']]
             ext = meta.get('extmetadata', {})
             license_name = ext.get('LicenseShortName', {}).get('value', '')

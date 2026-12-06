@@ -4,8 +4,8 @@ import { PLACEHOLDER_SRC } from './placeholder';
 
 export { PLACEHOLDER_SRC };
 
-/** A photo in `public/tiles/` with what its license requires us to show. */
-export type TileImage = {
+/** A Commons photo in `public/tiles/` with what its license requires us to show. */
+export type CommonsImage = {
   file: string;
   title: string;
   author: string;
@@ -14,7 +14,13 @@ export type TileImage = {
   sourceUrl: string;
   /** Short content hash; part of the URL so a changed photo is not served from the cache. */
   version?: string;
+  own?: undefined;
 };
+
+/** A photo the household provided itself; nothing to credit. */
+export type OwnImage = { file: string; title: string; version?: string; own: true };
+
+export type TileImage = CommonsImage | OwnImage;
 
 /** Keys: category `normalizeKey(category)`, group `${normalizeKey(category)}/${normalizeKey(group)}`. */
 export type ImageTables = { categories: Record<string, TileImage>; groups: Record<string, TileImage> };
@@ -45,4 +51,9 @@ export function allTileImages(tables: ImageTables = TILE_IMAGES): TileImage[] {
   const byFile = new Map<string, TileImage>();
   for (const image of [...Object.values(tables.categories), ...Object.values(tables.groups)]) byFile.set(image.file, image);
   return [...byFile.values()].sort((a, b) => a.title.localeCompare(b.title, 'de'));
+}
+
+/** The photos the credits page lists: all but the household's own. */
+export function creditedImages(images: TileImage[]): CommonsImage[] {
+  return images.filter((image): image is CommonsImage => !image.own);
 }

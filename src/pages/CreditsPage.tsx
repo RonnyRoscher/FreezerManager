@@ -1,7 +1,8 @@
-import { allTileImages, tileImageSrc, type TileImage } from '../tiles/tileImages';
+import { allTileImages, creditedImages, tileImageSrc, type TileImage } from '../tiles/tileImages';
 
 /** Credits for the tile photos, as their licenses require. */
-export function CreditsPage({ images = allTileImages() }: { images?: TileImage[] }) {
+export function CreditsPage({ images: all = allTileImages() }: { images?: TileImage[] }) {
+  const images = creditedImages(all);
   return (
     <div className="credits">
       <h1>Bildnachweise</h1>

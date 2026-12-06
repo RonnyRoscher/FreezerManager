@@ -1,7 +1,7 @@
 {
   "categories": {
     "fertiggerichte": {
-      "file": "File:Egyptian food Koshary.jpg",
+      "own": "own/fertiggerichte.jpg",
       "title": "Fertiggerichte"
     },
     "fisch": {
@@ -9,11 +9,11 @@
       "title": "Fisch"
     },
     "fonds": {
-      "file": "File:Fish soup on a Carp Day festival 01.jpg",
+      "own": "own/fonds.jpg",
       "title": "Fonds"
     },
     "geflügel": {
-      "file": "File:Kycklingfilé.jpg",
+      "own": "own/gefluegel.jpg",
       "title": "Geflügel"
     },
     "gemüse": {
@@ -53,7 +53,7 @@
       "title": "Speise-Eis"
     },
     "suppen & soßen": {
-      "file": "File:Bowl of lentil soup with green and red lentils.jpg",
+      "own": "own/suppen-sossen.jpg",
       "title": "Suppen & Soßen"
     },
     "fleisch": {
@@ -79,9 +79,8 @@
       "title": "Hühnchen"
     },
     "fisch/bachforelle": {
-      "file": "File:Salmo trutta fario.jpg",
-      "title": "Bachforelle",
-      "crop": "left"
+      "own": "own/fisch--bachforelle.jpg",
+      "title": "Bachforelle"
     },
     "fisch/bachsaibling": {
       "file": "File:Salvelinus fontinalis (coaster brook trout) 1.jpg",

@@ -34,3 +34,9 @@ test('says when there are no photos yet', () => {
   render(<CreditsPage images={[]} />);
   expect(screen.getByText('Noch keine Fotos hinterlegt.')).toBeInTheDocument();
 });
+
+test('leaves out the household’s own photos, which need no credit', () => {
+  render(<CreditsPage images={[trout, { file: 'fonds.webp', title: 'Fonds', own: true }]} />);
+  expect(screen.getByRole('heading', { name: 'Bachforelle' })).toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: 'Fonds' })).not.toBeInTheDocument();
+});

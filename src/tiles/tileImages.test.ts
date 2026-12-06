@@ -58,6 +58,7 @@ test('lists each photo once, by title', () => {
 test('every registered photo exists and is credited with a free license', () => {
   for (const image of allTileImages(TILE_IMAGES)) {
     expect(fs.existsSync(path.resolve(__dirname, '../../public/tiles', image.file)), image.file).toBe(true);
+    if (image.own) continue; // the household's own photo: nothing to credit
     for (const field of ['title', 'author', 'license', 'licenseUrl', 'sourceUrl'] as const) {
       expect(image[field], `${image.file} ${field}`).toBeTruthy();
     }

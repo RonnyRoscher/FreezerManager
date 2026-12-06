@@ -11,4 +11,7 @@ Nicht Teil der App.
 4. `python3 -I fetch_tiles.py selection.json ../..` lädt die Fotos (500 px), schneidet sie auf
    480 × 360 WebP zu (`public/tiles/`) und schreibt `src/tiles/credits.json`. Vorhandene Kacheln
    bleiben erhalten; `REFETCH=1` erzeugt alle neu.
+   Eigenes Foto statt Commons: Datei nach `own/` legen und in `selection.json` statt `"file"`
+   `"own": "own/<name>.jpg"` eintragen. Es braucht keinen Bildnachweis und erscheint nicht auf
+   der Seite „Bildnachweise“.
 5. `npx vitest run src/tiles` prüft, dass jedes Foto existiert und eine freie Lizenz hat.
